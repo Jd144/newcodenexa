@@ -1,805 +1,1903 @@
-﻿window.CodeNexaModules = window.CodeNexaModules || {};
+﻿/* =========================================================
+   CODENEXA ACADEMY
+   MODULE 2 — DEEP BASE R & DATA STRUCTURES
+   ========================================================= */
 
-window.CodeNexaModules[2] = {
-    id: 2,
-    title: "Deep Base R & Data Structures",
-    description: "Base R ke core objects, vectors, matrices, lists, data frames, factors, subsetting, attributes aur S3/S4 systems.",
+window.CodeNexaModules = window.CodeNexaModules || {};
+
+window.CodeNexaModules.module2_base_r = {
+
+    id: "module2_base_r",
+
+    title: {
+        hinglish: "Module 2: Deep Base R & Data Structures",
+        hindi: "मॉड्यूल 2: Base R और Data Structures",
+        english: "Module 2: Deep Base R & Data Structures"
+    },
+
+    description: {
+        hinglish: "R ke core data structures aur programming concepts ko deeply samjho.",
+        hindi: "R के core data structures और programming concepts को गहराई से समझें।",
+        english: "Master R's core data structures and programming concepts."
+    },
 
     lessons: [
 
         {
-            id: "m2-l1",
-            title: "The R Object Model",
-            description: "R mein objects kaise represent hote hain aur typeof(), class(), mode() kya batate hain.",
+            id: "m2_l1",
 
-            concept: `
-                <h2>The R Object Model</h2>
+            title: {
+                hinglish: "R Data Types",
+                hindi: "R Data Types",
+                english: "R Data Types"
+            },
 
-                <p>
-                    R mein data aur computational structures ko broadly
-                    <strong>objects</strong> ke form mein represent kiya jata hai.
-                    Har object ke properties aur behavior ko inspect kiya ja sakta hai.
-                </p>
+            description: {
+                hinglish: "R ke fundamental data types ko samjho.",
+                hindi: "R के fundamental data types को समझें।",
+                english: "Understand the fundamental data types in R."
+            },
 
-                <h3>Important Inspection Functions</h3>
+            theory: {
+                hinglish: `
+                    <h2>R Data Types</h2>
 
-                <ul>
-                    <li><strong>typeof()</strong> — internal storage type</li>
-                    <li><strong>class()</strong> — object ki class</li>
-                    <li><strong>length()</strong> — object ki length</li>
-                    <li><strong>str()</strong> — compact structure</li>
-                    <li><strong>attributes()</strong> — attached attributes</li>
-                </ul>
-
-                <div class="callout">
-                    <strong>💡 Deep Concept</strong>
                     <p>
-                        typeof() aur class() same cheez nahi hain.
-                        R ka object internally ek type store kar sakta hai,
-                        lekin uske upar class-based behavior bhi defined ho sakta hai.
+                        R mein data ko different types mein represent kiya jaata hai.
+                        Correct data type samajhna statistical analysis ke liye
+                        bahut important hai.
                     </p>
-                </div>
-            `,
 
-            code: `
-x <- c(10, 20, 30)
+                    <h3>Main Atomic Data Types</h3>
 
-typeof(x)
-class(x)
-length(x)
-str(x)
-`,
+                    <ul>
+                        <li><strong>Numeric:</strong> Decimal numbers</li>
+                        <li><strong>Integer:</strong> Whole numbers</li>
+                        <li><strong>Character:</strong> Text</li>
+                        <li><strong>Logical:</strong> TRUE / FALSE</li>
+                        <li><strong>Complex:</strong> Complex numbers</li>
+                        <li><strong>Raw:</strong> Raw bytes</li>
+                    </ul>
 
-            output: `
-[1] "double"
+                    <h3>Example</h3>
 
-[1] "numeric"
+                    <pre><code>
+x <- 25.5
+y <- 25L
+name <- "CodeNexa"
+active <- TRUE
+                    </code></pre>
 
-[1] 3
-
- num [1:3] 10 20 30
-`,
-
-            quiz: [
-                {
-                    question: "class(x) generally kya batata hai?",
-                    options: [
-                        "Object ki class",
-                        "Computer ki class",
-                        "File size",
-                        "RAM size"
-                    ],
-                    answer: 0,
-                    explanation: "class() object ki class information provide karta hai."
-                }
-            ]
-        },
-
-        {
-            id: "m2-l2",
-            title: "Atomic Vectors",
-            description: "R ke most fundamental data structures mein se ek: atomic vectors.",
-
-            concept: `
-                <h2>Atomic Vectors</h2>
-
-                <p>
-                    Atomic vector same basic type ke elements ka one-dimensional
-                    collection hota hai.
-                </p>
-
-                <h3>Common Atomic Types</h3>
-
-                <ul>
-                    <li>logical</li>
-                    <li>integer</li>
-                    <li>double</li>
-                    <li>character</li>
-                    <li>complex</li>
-                    <li>raw</li>
-                </ul>
-
-                <h3>Creating Vectors</h3>
-
-                <pre>
-numeric_vector <- c(10, 20, 30)
-character_vector <- c("A", "B", "C")
-logical_vector <- c(TRUE, FALSE, TRUE)
-integer_vector <- c(1L, 2L, 3L)
-                </pre>
-
-                <div class="callout">
-                    <strong>🧠 Important</strong>
                     <p>
-                        R vectors generally homogeneous hote hain.
-                        Agar incompatible types combine kiye jaate hain,
-                        R coercion kar sakta hai.
+                        R mein <strong>typeof()</strong> se underlying
+                        storage type inspect kar sakte hain.
                     </p>
-                </div>
-            `,
+                `,
 
-            code: `
-x <- c(1, 2, 3)
-y <- c(1, "two", TRUE)
+                hindi: `
+                    <h2>R Data Types</h2>
+
+                    <p>
+                        R में data को अलग-अलग types में store किया जाता है।
+                    </p>
+
+                    <ul>
+                        <li>Numeric</li>
+                        <li>Integer</li>
+                        <li>Character</li>
+                        <li>Logical</li>
+                        <li>Complex</li>
+                        <li>Raw</li>
+                    </ul>
+
+                    <p>
+                        <strong>typeof()</strong> से किसी object का
+                        underlying type देखा जा सकता है।
+                    </p>
+                `,
+
+                english: `
+                    <h2>R Data Types</h2>
+
+                    <p>
+                        R represents information using several fundamental
+                        atomic data types.
+                    </p>
+
+                    <ul>
+                        <li>Numeric</li>
+                        <li>Integer</li>
+                        <li>Character</li>
+                        <li>Logical</li>
+                        <li>Complex</li>
+                        <li>Raw</li>
+                    </ul>
+
+                    <p>
+                        The <strong>typeof()</strong> function can be used
+                        to inspect an object's underlying storage type.
+                    </p>
+                `
+            },
+
+            code: {
+                hinglish: `
+x <- 25.5
+y <- 25L
+name <- "CodeNexa"
+active <- TRUE
 
 typeof(x)
 typeof(y)
-y
+typeof(name)
+typeof(active)
 `,
 
-            output: `
+                hindi: `
+x <- 25.5
+y <- 25L
+name <- "CodeNexa"
+active <- TRUE
+
+typeof(x)
+typeof(y)
+typeof(name)
+typeof(active)
+`,
+
+                english: `
+x <- 25.5
+y <- 25L
+name <- "CodeNexa"
+active <- TRUE
+
+typeof(x)
+typeof(y)
+typeof(name)
+typeof(active)
+`
+            },
+
+            output: {
+                hinglish: `
 [1] "double"
-
+[1] "integer"
 [1] "character"
-
-[1] "1" "two" "TRUE"
+[1] "logical"
 `,
+
+                hindi: `
+[1] "double"
+[1] "integer"
+[1] "character"
+[1] "logical"
+`,
+
+                english: `
+[1] "double"
+[1] "integer"
+[1] "character"
+[1] "logical"
+`
+            },
 
             quiz: [
                 {
-                    question: "Atomic vector ki key property kya hai?",
-                    options: [
-                        "Elements generally same basic type ke hote hain",
-                        "Sirf strings store karta hai",
-                        "Sirf numbers store karta hai",
-                        "Hamesha two-dimensional hota hai"
-                    ],
-                    answer: 0,
-                    explanation: "Atomic vectors homogeneous basic type ke elements ko store karte hain."
+                    question: {
+                        hinglish: "TRUE aur FALSE kis data type ke examples hain?",
+                        hindi: "TRUE और FALSE किस data type के examples हैं?",
+                        english: "TRUE and FALSE are examples of which data type?"
+                    },
+
+                    options: {
+                        hinglish: [
+                            "Character",
+                            "Numeric",
+                            "Logical",
+                            "Integer"
+                        ],
+                        hindi: [
+                            "Character",
+                            "Numeric",
+                            "Logical",
+                            "Integer"
+                        ],
+                        english: [
+                            "Character",
+                            "Numeric",
+                            "Logical",
+                            "Integer"
+                        ]
+                    },
+
+                    answer: 2,
+
+                    explanation: {
+                        hinglish: "TRUE aur FALSE logical values hain.",
+                        hindi: "TRUE और FALSE logical values हैं।",
+                        english: "TRUE and FALSE are logical values."
+                    }
                 }
             ]
         },
 
+
         {
-            id: "m2-l3",
-            title: "Vectorized Operations & Recycling",
-            description: "R ka vectorized computing model aur recycling rule.",
+            id: "m2_l2",
 
-            concept: `
-                <h2>Vectorized Computing</h2>
+            title: {
+                hinglish: "Vectors — R ka Fundamental Structure",
+                hindi: "Vectors — R का Fundamental Structure",
+                english: "Vectors — The Fundamental R Structure"
+            },
 
-                <p>
-                    R mein operations ko individual elements par manually loop karne
-                    ke bajay poore vectors par apply kiya ja sakta hai.
-                </p>
+            description: {
+                hinglish: "Atomic vectors aur vectorized operations ko samjho.",
+                hindi: "Atomic vectors और vectorized operations को समझें।",
+                english: "Understand atomic vectors and vectorized operations."
+            },
 
-                <pre>
-x <- c(1, 2, 3)
-x * 2
-                </pre>
+            theory: {
+                hinglish: `
+                    <h2>Vectors</h2>
 
-                <p>
-                    R har element ko 2 se multiply karega.
-                </p>
-
-                <h3>Recycling Rule</h3>
-
-                <p>
-                    Agar vectors ki lengths different hain, shorter vector ke
-                    elements repeat kiye ja sakte hain.
-                </p>
-
-                <div class="callout">
-                    <strong>⚠️ Warning</strong>
                     <p>
-                        Recycling convenient hai, lekin incompatible lengths
-                        accidentally incorrect calculations produce kar sakti hain.
-                        Warnings ko ignore mat karo.
+                        Vector R ka sabse important aur fundamental data structure hai.
+                        Ek atomic vector ke saare elements generally same basic type
+                        ke hote hain.
                     </p>
-                </div>
-            `,
 
-            code: `
-x <- c(10, 20, 30, 40)
-y <- c(1, 2)
+                    <h3>Vector create karna</h3>
 
-x + y
+                    <pre><code>
+scores <- c(80, 75, 92, 88)
+                    </code></pre>
 
-a <- c(1, 2, 3)
-b <- c(10, 20)
+                    <h3>Indexing</h3>
 
-a + b
+                    <p>
+                        R indexing normally <strong>1 se start</strong> hoti hai.
+                    </p>
+
+                    <pre><code>
+scores[1]
+scores[2:4]
+                    </code></pre>
+
+                    <h3>Vectorized computation</h3>
+
+                    <pre><code>
+scores + 5
+scores * 2
+                    </code></pre>
+
+                    <div class="callout tip">
+                        💡 Vectorization R ki major strengths mein se ek hai.
+                        Loop likhne ke bajay ek operation poore vector par
+                        apply kiya ja sakta hai.
+                    </div>
+                `,
+
+                hindi: `
+                    <h2>Vectors</h2>
+
+                    <p>
+                        Vector R का सबसे fundamental data structure है।
+                        Atomic vector के elements एक basic type के होते हैं।
+                    </p>
+
+                    <p>
+                        R में indexing 1 से शुरू होती है।
+                    </p>
+
+                    <pre><code>
+scores <- c(80, 75, 92, 88)
+
+scores[1]
+scores[2:4]
+                    </code></pre>
+                `,
+
+                english: `
+                    <h2>Vectors</h2>
+
+                    <p>
+                        A vector is one of the most fundamental data structures
+                        in R. Atomic vectors generally contain elements of
+                        one basic type.
+                    </p>
+
+                    <p>
+                        R uses one-based indexing.
+                    </p>
+
+                    <pre><code>
+scores <- c(80, 75, 92, 88)
+
+scores[1]
+scores[2:4]
+                    </code></pre>
+
+                    <div class="callout tip">
+                        💡 Vectorization allows operations to be applied
+                        efficiently to entire vectors.
+                    </div>
+                `
+            },
+
+            code: {
+                hinglish: `
+scores <- c(80, 75, 92, 88)
+
+scores[1]
+
+scores[2:4]
+
+scores + 5
+
+mean(scores)
 `,
 
-            output: `
-[1] 11 22 31 42
+                hindi: `
+scores <- c(80, 75, 92, 88)
 
-[1] 11 22 13
-Warning message:
-longer object length is not a multiple of shorter object length
+scores[1]
+
+scores[2:4]
+
+scores + 5
+
+mean(scores)
 `,
+
+                english: `
+scores <- c(80, 75, 92, 88)
+
+scores[1]
+
+scores[2:4]
+
+scores + 5
+
+mean(scores)
+`
+            },
+
+            output: {
+                hinglish: `
+[1] 80
+
+[1] 75 92 88
+
+[1] 85 80 97 93
+
+[1] 83.75
+`,
+
+                hindi: `
+[1] 80
+
+[1] 75 92 88
+
+[1] 85 80 97 93
+
+[1] 83.75
+`,
+
+                english: `
+[1] 80
+
+[1] 75 92 88
+
+[1] 85 80 97 93
+
+[1] 83.75
+`
+            },
 
             quiz: [
                 {
-                    question: "Vectorized operation ka major benefit kya hai?",
-                    options: [
-                        "Repeated element-wise operations ko concise banata hai",
-                        "Internet speed badhata hai",
-                        "Files automatically delete karta hai",
-                        "R install karta hai"
-                    ],
-                    answer: 0,
-                    explanation: "Vectorization R mein data operations ko concise aur efficient banane mein help karti hai."
+                    question: {
+                        hinglish: "R vector indexing kis number se start hoti hai?",
+                        hindi: "R vector indexing किस number से शुरू होती है?",
+                        english: "What number does R vector indexing start from?"
+                    },
+
+                    options: {
+                        hinglish: ["0", "1", "-1", "2"],
+                        hindi: ["0", "1", "-1", "2"],
+                        english: ["0", "1", "-1", "2"]
+                    },
+
+                    answer: 1,
+
+                    explanation: {
+                        hinglish: "R one-based indexing use karta hai.",
+                        hindi: "R one-based indexing का उपयोग करता है।",
+                        english: "R uses one-based indexing."
+                    }
                 }
             ]
         },
 
+
         {
-            id: "m2-l4",
-            title: "Matrices & Arrays",
-            description: "Two-dimensional matrices aur higher-dimensional arrays.",
+            id: "m2_l3",
 
-            concept: `
-                <h2>Matrices & Arrays</h2>
+            title: {
+                hinglish: "Matrices",
+                hindi: "Matrices",
+                english: "Matrices"
+            },
 
-                <p>
-                    Matrix ek two-dimensional atomic vector hai jisme rows aur columns
-                    hote hain.
-                </p>
+            description: {
+                hinglish: "Rows aur columns ke form mein data organize karna.",
+                hindi: "Rows और columns के रूप में data organize करना।",
+                english: "Organize data using rows and columns."
+            },
 
-                <h3>Matrix Creation</h3>
+            theory: {
+                hinglish: `
+                    <h2>Matrices</h2>
 
-                <pre>
-matrix(
+                    <p>
+                        Matrix ek two-dimensional homogeneous data structure hai.
+                        Isme rows aur columns hote hain.
+                    </p>
+
+                    <pre><code>
+m <- matrix(
     1:6,
     nrow = 2,
     ncol = 3
 )
-                </pre>
+                    </code></pre>
 
-                <h3>Matrix Properties</h3>
+                    <h3>Matrix indexing</h3>
 
-                <ul>
-                    <li>dim()</li>
-                    <li>nrow()</li>
-                    <li>ncol()</li>
-                    <li>rownames()</li>
-                    <li>colnames()</li>
-                </ul>
+                    <pre><code>
+m[1, 2]
+m[2, ]
+m[, 3]
+                    </code></pre>
 
-                <p>
-                    Arrays matrices ka generalized form hain aur two se zyada
-                    dimensions represent kar sakte hain.
-                </p>
-            `,
+                    <p>
+                        Matrix ka use mathematical operations,
+                        numerical computing aur statistical algorithms mein
+                        extensively hota hai.
+                    </p>
+                `,
 
-            code: `
-m <- matrix(1:6, nrow = 2, byrow = TRUE)
+                hindi: `
+                    <h2>Matrices</h2>
+
+                    <p>
+                        Matrix एक two-dimensional homogeneous data structure है।
+                    </p>
+
+                    <pre><code>
+m <- matrix(1:6, nrow = 2, ncol = 3)
+                    </code></pre>
+
+                    <p>
+                        Matrix में rows और columns के द्वारा elements access किए जाते हैं।
+                    </p>
+                `,
+
+                english: `
+                    <h2>Matrices</h2>
+
+                    <p>
+                        A matrix is a two-dimensional homogeneous data structure
+                        consisting of rows and columns.
+                    </p>
+
+                    <pre><code>
+m <- matrix(1:6, nrow = 2, ncol = 3)
+                    </code></pre>
+
+                    <p>
+                        Matrices are widely used in mathematical and
+                        statistical computing.
+                    </p>
+                `
+            },
+
+            code: {
+                hinglish: `
+m <- matrix(
+    1:6,
+    nrow = 2,
+    byrow = TRUE
+)
 
 m
-dim(m)
+
 m[1, 2]
+
+m[2, ]
+
+m[, 3]
 `,
 
-            output: `
+                hindi: `
+m <- matrix(
+    1:6,
+    nrow = 2,
+    byrow = TRUE
+)
+
+m
+
+m[1, 2]
+
+m[2, ]
+
+m[, 3]
+`,
+
+                english: `
+m <- matrix(
+    1:6,
+    nrow = 2,
+    byrow = TRUE
+)
+
+m
+
+m[1, 2]
+
+m[2, ]
+
+m[, 3]
+`
+            },
+
+            output: {
+                hinglish: `
      [,1] [,2] [,3]
 [1,]    1    2    3
 [2,]    4    5    6
 
-[1] 2 3
+[1] 2
+
+[1] 4 5 6
+
+[1] 3 6
+`,
+
+                hindi: `
+     [,1] [,2] [,3]
+[1,]    1    2    3
+[2,]    4    5    6
 
 [1] 2
+
+[1] 4 5 6
+
+[1] 3 6
 `,
+
+                english: `
+     [,1] [,2] [,3]
+[1,]    1    2    3
+[2,]    4    5    6
+
+[1] 2
+
+[1] 4 5 6
+
+[1] 3 6
+`
+            },
 
             quiz: [
                 {
-                    question: "Matrix ki dimensions kya hoti hain?",
-                    options: [
-                        "Rows aur columns",
-                        "Only length",
-                        "Only names",
-                        "Only classes"
-                    ],
-                    answer: 0,
-                    explanation: "Matrix two-dimensional structure hai: rows × columns."
+                    question: {
+                        hinglish: "Matrix mein data kitni dimensions mein organized hota hai?",
+                        hindi: "Matrix में data कितनी dimensions में organized होता है?",
+                        english: "How many dimensions does a matrix have?"
+                    },
+
+                    options: {
+                        hinglish: ["1", "2", "3", "Unlimited"],
+                        hindi: ["1", "2", "3", "Unlimited"],
+                        english: ["1", "2", "3", "Unlimited"]
+                    },
+
+                    answer: 1,
+
+                    explanation: {
+                        hinglish: "Matrix rows aur columns ke saath two-dimensional structure hai.",
+                        hindi: "Matrix rows और columns वाला two-dimensional structure है।",
+                        english: "A matrix is a two-dimensional structure of rows and columns."
+                    }
                 }
             ]
         },
 
+
         {
-            id: "m2-l5",
-            title: "Lists: Heterogeneous Data",
-            description: "Lists ka use different types aur structures ko ek object mein store karne ke liye.",
+            id: "m2_l4",
 
-            concept: `
-                <h2>Lists</h2>
+            title: {
+                hinglish: "Lists — Heterogeneous Data",
+                hindi: "Lists — अलग-अलग प्रकार का Data",
+                english: "Lists — Heterogeneous Data"
+            },
 
-                <p>
-                    Atomic vectors ke opposite, R lists heterogeneous objects ko
-                    ek single container mein store kar sakti hain.
-                </p>
+            description: {
+                hinglish: "Different types ke objects ko ek container mein rakhna.",
+                hindi: "अलग-अलग प्रकार के objects को एक container में रखना।",
+                english: "Store different types of objects in one container."
+            },
 
-                <pre>
-person <- list(
-    name = "Aman",
-    age = 24,
-    scores = c(80, 91, 88)
-)
-                </pre>
+            theory: {
+                hinglish: `
+                    <h2>Lists</h2>
 
-                <p>
-                    Is list mein character, numeric aur vector sab ek saath hain.
-                </p>
-
-                <h3>Access</h3>
-
-                <ul>
-                    <li><strong>$</strong> — named component</li>
-                    <li><strong>[[]]</strong> — single component</li>
-                    <li><strong>[]</strong> — sub-list</li>
-                </ul>
-
-                <div class="callout">
-                    <strong>🧠 Important</strong>
                     <p>
-                        [] aur [[]] ka difference R programming ka extremely important concept hai.
+                        List ek flexible R data structure hai jo different
+                        types aur sizes ke objects ko ek saath contain kar sakti hai.
                     </p>
-                </div>
-            `,
 
-            code: `
-person <- list(
-    name = "Aman",
-    age = 24,
-    scores = c(80, 91, 88)
+                    <pre><code>
+student <- list(
+    name = "CodeNexa",
+    age = 22,
+    scores = c(80, 90, 85),
+    active = TRUE
 )
+                    </code></pre>
 
-person$name
-person[[2]]
-person["scores"]
-`,
+                    <h3>Elements access karna</h3>
 
-            output: `
-[1] "Aman"
+                    <pre><code>
+student$name
+student[["scores"]]
+student[1]
+                    </code></pre>
 
-[1] 24
-
-$scores
-[1] 80 91 88
-`,
-
-            quiz: [
-                {
-                    question: "List ki key property kya hai?",
-                    options: [
-                        "Different types ke objects contain kar sakti hai",
-                        "Sirf numbers contain karti hai",
-                        "Sirf characters contain karti hai",
-                        "Hamesha matrix hoti hai"
-                    ],
-                    answer: 0,
-                    explanation: "Lists heterogeneous objects ko store kar sakti hain."
-                }
-            ]
-        },
-
-        {
-            id: "m2-l6",
-            title: "Data Frames",
-            description: "Tabular data ka core Base R structure.",
-
-            concept: `
-                <h2>Data Frames</h2>
-
-                <p>
-                    Data frame tabular data represent karne ke liye use hota hai.
-                    Columns different data types rakh sakte hain, lekin har column
-                    khud ek vector jaisa structure hota hai.
-                </p>
-
-                <pre>
-students <- data.frame(
-    name = c("A", "B", "C"),
-    age = c(20, 21, 22),
-    score = c(85, 91, 78)
-)
-                </pre>
-
-                <h3>Important Functions</h3>
-
-                <ul>
-                    <li>head()</li>
-                    <li>tail()</li>
-                    <li>str()</li>
-                    <li>summary()</li>
-                    <li>names()</li>
-                    <li>dim()</li>
-                </ul>
-            `,
-
-            code: `
-students <- data.frame(
-    name = c("A", "B", "C"),
-    age = c(20, 21, 22),
-    score = c(85, 91, 78)
-)
-
-str(students)
-students$score
-students[students$score > 80, ]
-`,
-
-            output: `
-'data.frame': 3 obs. of 3 variables:
- $ name : chr
- $ age  : num
- $ score: num
-
-[1] 85 91 78
-
-  name age score
-1    A  20    85
-2    B  21    91
-`,
-
-            quiz: [
-                {
-                    question: "Data frame kis type ke data ke liye especially useful hai?",
-                    options: [
-                        "Tabular data",
-                        "Only images",
-                        "Only audio",
-                        "Operating system files"
-                    ],
-                    answer: 0,
-                    explanation: "Data frames rows aur columns wali tabular datasets represent karne ke liye useful hain."
-                }
-            ]
-        },
-
-        {
-            id: "m2-l7",
-            title: "Factors & Categorical Data",
-            description: "Categorical variables, levels aur factor representation.",
-
-            concept: `
-                <h2>Factors</h2>
-
-                <p>
-                    Factors categorical data represent karne ke liye designed
-                    R structure hain.
-                </p>
-
-                <pre>
-gender <- factor(
-    c("Male", "Female", "Female", "Male")
-)
-                </pre>
-
-                <h3>Levels</h3>
-
-                <p>
-                    Factor ke possible categories ko <strong>levels</strong> kaha jata hai.
-                </p>
-
-                <pre>
-levels(gender)
-                </pre>
-
-                <div class="callout">
-                    <strong>💡 Statistical Importance</strong>
                     <p>
-                        Categorical variables statistical models mein special treatment
-                        require karte hain. Factors un categories ko explicitly represent karne mein help karte hain.
+                        Lists advanced R programming aur model objects ke
+                        liye extremely important hain.
                     </p>
-                </div>
-            `,
+                `,
 
-            code: `
+                hindi: `
+                    <h2>Lists</h2>
+
+                    <p>
+                        List एक flexible structure है जिसमें अलग-अलग types
+                        के objects रखे जा सकते हैं।
+                    </p>
+
+                    <pre><code>
+student <- list(
+    name = "CodeNexa",
+    age = 22,
+    scores = c(80, 90, 85)
+)
+                    </code></pre>
+                `,
+
+                english: `
+                    <h2>Lists</h2>
+
+                    <p>
+                        A list is a flexible R structure capable of storing
+                        objects of different types and sizes.
+                    </p>
+
+                    <pre><code>
+student <- list(
+    name = "CodeNexa",
+    age = 22,
+    scores = c(80, 90, 85)
+)
+                    </code></pre>
+                `
+            },
+
+            code: {
+                hinglish: `
+student <- list(
+    name = "CodeNexa",
+    age = 22,
+    scores = c(80, 90, 85),
+    active = TRUE
+)
+
+student$name
+
+student[["scores"]]
+
+length(student)
+`,
+
+                hindi: `
+student <- list(
+    name = "CodeNexa",
+    age = 22,
+    scores = c(80, 90, 85),
+    active = TRUE
+)
+
+student$name
+
+student[["scores"]]
+
+length(student)
+`,
+
+                english: `
+student <- list(
+    name = "CodeNexa",
+    age = 22,
+    scores = c(80, 90, 85),
+    active = TRUE
+)
+
+student$name
+
+student[["scores"]]
+
+length(student)
+`
+            },
+
+            output: {
+                hinglish: `
+[1] "CodeNexa"
+
+[1] 80 90 85
+
+[1] 4
+`,
+
+                hindi: `
+[1] "CodeNexa"
+
+[1] 80 90 85
+
+[1] 4
+`,
+
+                english: `
+[1] "CodeNexa"
+
+[1] 80 90 85
+
+[1] 4
+`
+            },
+
+            quiz: [
+                {
+                    question: {
+                        hinglish: "Kaunsa R structure different types ke objects ko store kar sakta hai?",
+                        hindi: "कौन-सा R structure अलग-अलग types के objects store कर सकता है?",
+                        english: "Which R structure can store objects of different types?"
+                    },
+
+                    options: {
+                        hinglish: [
+                            "Atomic vector",
+                            "List",
+                            "Integer",
+                            "Factor only"
+                        ],
+                        hindi: [
+                            "Atomic vector",
+                            "List",
+                            "Integer",
+                            "Factor only"
+                        ],
+                        english: [
+                            "Atomic vector",
+                            "List",
+                            "Integer",
+                            "Factor only"
+                        ]
+                    },
+
+                    answer: 1,
+
+                    explanation: {
+                        hinglish: "List heterogeneous objects contain kar sakti hai.",
+                        hindi: "List heterogeneous objects को contain कर सकती है।",
+                        english: "Lists can contain heterogeneous objects."
+                    }
+                }
+            ]
+        },
+
+
+        {
+            id: "m2_l5",
+
+            title: {
+                hinglish: "Data Frames",
+                hindi: "Data Frames",
+                english: "Data Frames"
+            },
+
+            description: {
+                hinglish: "Research datasets ka sabse common Base R structure.",
+                hindi: "Research datasets का सबसे common Base R structure.",
+                english: "The most common Base R structure for tabular research data."
+            },
+
+            theory: {
+                hinglish: `
+                    <h2>Data Frame</h2>
+
+                    <p>
+                        Data frame tabular data structure hai jisme rows
+                        observations ko aur columns variables ko represent
+                        karte hain.
+                    </p>
+
+                    <pre><code>
+data <- data.frame(
+    gene = c("TP53", "BRCA1", "EGFR"),
+    expression = c(10.5, 8.2, 12.4)
+)
+                    </code></pre>
+
+                    <h3>Column access</h3>
+
+                    <pre><code>
+data$gene
+data[["expression"]]
+data[, "gene"]
+                    </code></pre>
+
+                    <h3>Dimensions</h3>
+
+                    <pre><code>
+nrow(data)
+ncol(data)
+dim(data)
+                    </code></pre>
+
+                    <div class="callout tip">
+                        💡 Data frames bioinformatics, clinical datasets,
+                        experiments aur machine learning workflows mein
+                        extremely common hain.
+                    </div>
+                `,
+
+                hindi: `
+                    <h2>Data Frame</h2>
+
+                    <p>
+                        Data frame एक tabular structure है जिसमें rows
+                        observations और columns variables को represent करते हैं।
+                    </p>
+
+                    <pre><code>
+data <- data.frame(
+    gene = c("TP53", "BRCA1", "EGFR"),
+    expression = c(10.5, 8.2, 12.4)
+)
+                    </code></pre>
+                `,
+
+                english: `
+                    <h2>Data Frames</h2>
+
+                    <p>
+                        A data frame is a tabular data structure where rows
+                        represent observations and columns represent variables.
+                    </p>
+
+                    <pre><code>
+data <- data.frame(
+    gene = c("TP53", "BRCA1", "EGFR"),
+    expression = c(10.5, 8.2, 12.4)
+)
+                    </code></pre>
+                `
+            },
+
+            code: {
+                hinglish: `
+data <- data.frame(
+    gene = c("TP53", "BRCA1", "EGFR"),
+    expression = c(10.5, 8.2, 12.4)
+)
+
+data
+
+data$gene
+
+nrow(data)
+
+ncol(data)
+
+dim(data)
+`,
+
+                hindi: `
+data <- data.frame(
+    gene = c("TP53", "BRCA1", "EGFR"),
+    expression = c(10.5, 8.2, 12.4)
+)
+
+data
+
+data$gene
+
+nrow(data)
+
+ncol(data)
+
+dim(data)
+`,
+
+                english: `
+data <- data.frame(
+    gene = c("TP53", "BRCA1", "EGFR"),
+    expression = c(10.5, 8.2, 12.4)
+)
+
+data
+
+data$gene
+
+nrow(data)
+
+ncol(data)
+
+dim(data)
+`
+            },
+
+            output: {
+                hinglish: `
+   gene expression
+1  TP53       10.5
+2 BRCA1        8.2
+3  EGFR       12.4
+
+[1] "TP53" "BRCA1" "EGFR"
+
+[1] 3
+
+[1] 2
+
+[1] 3 2
+`,
+
+                hindi: `
+   gene expression
+1  TP53       10.5
+2 BRCA1        8.2
+3  EGFR       12.4
+
+[1] "TP53" "BRCA1" "EGFR"
+
+[1] 3
+
+[1] 2
+
+[1] 3 2
+`,
+
+                english: `
+   gene expression
+1  TP53       10.5
+2 BRCA1        8.2
+3  EGFR       12.4
+
+[1] "TP53" "BRCA1" "EGFR"
+
+[1] 3
+
+[1] 2
+
+[1] 3 2
+`
+            },
+
+            quiz: [
+                {
+                    question: {
+                        hinglish: "Data frame mein columns generally kya represent karte hain?",
+                        hindi: "Data frame में columns generally क्या represent करते हैं?",
+                        english: "What do columns generally represent in a data frame?"
+                    },
+
+                    options: {
+                        hinglish: [
+                            "Variables",
+                            "Operating systems",
+                            "Functions only",
+                            "Packages"
+                        ],
+                        hindi: [
+                            "Variables",
+                            "Operating systems",
+                            "Functions only",
+                            "Packages"
+                        ],
+                        english: [
+                            "Variables",
+                            "Operating systems",
+                            "Functions only",
+                            "Packages"
+                        ]
+                    },
+
+                    answer: 0,
+
+                    explanation: {
+                        hinglish: "Data frame ke columns variables ko represent karte hain.",
+                        hindi: "Data frame के columns variables को represent करते हैं।",
+                        english: "Data-frame columns generally represent variables."
+                    }
+                }
+            ]
+        },
+
+
+        {
+            id: "m2_l6",
+
+            title: {
+                hinglish: "Factors aur Categorical Data",
+                hindi: "Factors और Categorical Data",
+                english: "Factors and Categorical Data"
+            },
+
+            description: {
+                hinglish: "Categorical variables ko correctly represent karna.",
+                hindi: "Categorical variables को correctly represent करना।",
+                english: "Represent categorical variables correctly."
+            },
+
+            theory: {
+                hinglish: `
+                    <h2>Factors</h2>
+
+                    <p>
+                        Factor categorical data ko represent karne ke liye
+                        design kiya gaya R structure hai.
+                    </p>
+
+                    <pre><code>
+group <- factor(
+    c("Control", "Treatment", "Control", "Treatment")
+)
+                    </code></pre>
+
+                    <p>
+                        Factor ke possible categories ko
+                        <strong>levels</strong> kaha jaata hai.
+                    </p>
+
+                    <pre><code>
+levels(group)
+                    </code></pre>
+
+                    <p>
+                        Statistical modelling mein categorical predictors
+                        ko correctly represent karna important hota hai.
+                    </p>
+
+                    <div class="callout warning">
+                        ⚠️ Factor ko numeric samajhna common beginner mistake hai.
+                        Factor ka internal representation aur displayed
+                        category alag concepts hain.
+                    </div>
+                `,
+
+                hindi: `
+                    <h2>Factors</h2>
+
+                    <p>
+                        Factor categorical data को represent करने के लिए
+                        उपयोग किया जाता है।
+                    </p>
+
+                    <p>
+                        Factor की possible categories को <strong>levels</strong>
+                        कहा जाता है।
+                    </p>
+                `,
+
+                english: `
+                    <h2>Factors</h2>
+
+                    <p>
+                        Factors are designed to represent categorical data
+                        in R.
+                    </p>
+
+                    <p>
+                        The possible categories of a factor are called
+                        <strong>levels</strong>.
+                    </p>
+                `
+            },
+
+            code: {
+                hinglish: `
 group <- factor(
     c("Control", "Treatment", "Control", "Treatment")
 )
 
 group
+
 levels(group)
-nlevels(group)
+
+table(group)
 `,
 
-            output: `
+                hindi: `
+group <- factor(
+    c("Control", "Treatment", "Control", "Treatment")
+)
+
+group
+
+levels(group)
+
+table(group)
+`,
+
+                english: `
+group <- factor(
+    c("Control", "Treatment", "Control", "Treatment")
+)
+
+group
+
+levels(group)
+
+table(group)
+`
+            },
+
+            output: {
+                hinglish: `
 [1] Control   Treatment Control   Treatment
 Levels: Control Treatment
 
-[1] "Control"   "Treatment"
+[1] "Control" "Treatment"
 
-[1] 2
+group
+  Control Treatment
+        2         2
 `,
+
+                hindi: `
+[1] Control   Treatment Control   Treatment
+Levels: Control Treatment
+
+[1] "Control" "Treatment"
+
+group
+  Control Treatment
+        2         2
+`,
+
+                english: `
+[1] Control   Treatment Control   Treatment
+Levels: Control Treatment
+
+[1] "Control" "Treatment"
+
+group
+  Control Treatment
+        2         2
+`
+            },
 
             quiz: [
                 {
-                    question: "Factor mainly kis type ke data ke liye useful hai?",
-                    options: [
-                        "Categorical data",
-                        "Raw images",
-                        "Audio files",
-                        "Operating system commands"
-                    ],
+                    question: {
+                        hinglish: "Factor ka primary use kya hai?",
+                        hindi: "Factor का primary use क्या है?",
+                        english: "What is the primary use of a factor?"
+                    },
+
+                    options: {
+                        hinglish: [
+                            "Categorical data",
+                            "Images",
+                            "Operating systems",
+                            "HTML pages"
+                        ],
+                        hindi: [
+                            "Categorical data",
+                            "Images",
+                            "Operating systems",
+                            "HTML pages"
+                        ],
+                        english: [
+                            "Categorical data",
+                            "Images",
+                            "Operating systems",
+                            "HTML pages"
+                        ]
+                    },
+
                     answer: 0,
-                    explanation: "Factors categorical variables aur unke levels represent karte hain."
+
+                    explanation: {
+                        hinglish: "Factors categorical variables ko represent karte hain.",
+                        hindi: "Factors categorical variables को represent करते हैं।",
+                        english: "Factors represent categorical variables."
+                    }
                 }
             ]
         },
 
+
         {
-            id: "m2-l8",
-            title: "Missing Values: NA, NaN & NULL",
-            description: "Missing aur undefined values ko correctly handle karna.",
+            id: "m2_l7",
 
-            concept: `
-                <h2>Missing Values</h2>
+            title: {
+                hinglish: "Subsetting: [], [[]] aur $",
+                hindi: "Subsetting: [], [[]] और $",
+                english: "Subsetting: [], [[]] and $"
+            },
 
-                <h3>NA</h3>
-                <p>
-                    NA generally missing/unknown value represent karta hai.
-                </p>
+            description: {
+                hinglish: "R objects se exact data select karna.",
+                hindi: "R objects से exact data select करना।",
+                english: "Select specific data from R objects."
+            },
 
-                <h3>NaN</h3>
-                <p>
-                    NaN ka meaning Not a Number hai. Ye undefined numeric result
-                    ke context mein appear kar sakta hai.
-                </p>
+            theory: {
+                hinglish: `
+                    <h2>Subsetting</h2>
 
-                <h3>NULL</h3>
-                <p>
-                    NULL absence of an object/value ko represent kar sakta hai
-                    aur data structures mein special role play karta hai.
-                </p>
-
-                <div class="callout">
-                    <strong>⚠️ Important</strong>
                     <p>
-                        is.na(), is.nan() aur is.null() different questions answer karte hain.
+                        R mein data extraction ke liye
+                        <strong>[]</strong>, <strong>[[]]</strong> aur
+                        <strong>$</strong> extremely important operators hain.
                     </p>
-                </div>
-            `,
 
-            code: `
+                    <h3>[]</h3>
+
+                    <p>
+                        Subset return karta hai aur dimensions ko
+                        preserve kar sakta hai.
+                    </p>
+
+                    <h3>[[]]</h3>
+
+                    <p>
+                        List ya data-frame se ek single element extract
+                        karne ke liye useful hai.
+                    </p>
+
+                    <h3>$</h3>
+
+                    <p>
+                        Named element ya column ko convenient way se access
+                        karne ke liye use hota hai.
+                    </p>
+
+                    <pre><code>
+df["gene"]
+df[["gene"]]
+df$gene
+                    </code></pre>
+                `,
+
+                hindi: `
+                    <h2>Subsetting</h2>
+
+                    <p>
+                        R में data extraction के लिए
+                        <strong>[]</strong>, <strong>[[]]</strong> और
+                        <strong>$</strong> बहुत महत्वपूर्ण हैं।
+                    </p>
+
+                    <ul>
+                        <li><strong>[]</strong> — subset</li>
+                        <li><strong>[[]]</strong> — single element extraction</li>
+                        <li><strong>$</strong> — named column/element access</li>
+                    </ul>
+                `,
+
+                english: `
+                    <h2>Subsetting</h2>
+
+                    <p>
+                        The operators <strong>[]</strong>,
+                        <strong>[[]]</strong> and <strong>$</strong>
+                        are central to data extraction in R.
+                    </p>
+
+                    <ul>
+                        <li><strong>[]</strong> — subset</li>
+                        <li><strong>[[]]</strong> — extract a single element</li>
+                        <li><strong>$</strong> — access a named element or column</li>
+                    </ul>
+                `
+            },
+
+            code: {
+                hinglish: `
+df <- data.frame(
+    gene = c("TP53", "BRCA1", "EGFR"),
+    expression = c(10, 20, 30)
+)
+
+df["gene"]
+
+df[["gene"]]
+
+df$gene
+
+df[1, ]
+`,
+
+                hindi: `
+df <- data.frame(
+    gene = c("TP53", "BRCA1", "EGFR"),
+    expression = c(10, 20, 30)
+)
+
+df["gene"]
+
+df[["gene"]]
+
+df$gene
+
+df[1, ]
+`,
+
+                english: `
+df <- data.frame(
+    gene = c("TP53", "BRCA1", "EGFR"),
+    expression = c(10, 20, 30)
+)
+
+df["gene"]
+
+df[["gene"]]
+
+df$gene
+
+df[1, ]
+`
+            },
+
+            output: {
+                hinglish: `
+   gene
+1  TP53
+2 BRCA1
+3  EGFR
+
+[1] "TP53" "BRCA1" "EGFR"
+
+[1] "TP53" "BRCA1" "EGFR"
+
+  gene expression
+1 TP53         10
+`,
+
+                hindi: `
+   gene
+1  TP53
+2 BRCA1
+3  EGFR
+
+[1] "TP53" "BRCA1" "EGFR"
+
+[1] "TP53" "BRCA1" "EGFR"
+
+  gene expression
+1 TP53         10
+`,
+
+                english: `
+   gene
+1  TP53
+2 BRCA1
+3  EGFR
+
+[1] "TP53" "BRCA1" "EGFR"
+
+[1] "TP53" "BRCA1" "EGFR"
+
+  gene expression
+1 TP53         10
+`
+            },
+
+            quiz: [
+                {
+                    question: {
+                        hinglish: "Data frame ka named column conveniently access karne ke liye kya use kar sakte hain?",
+                        hindi: "Data frame का named column conveniently access करने के लिए क्या use कर सकते हैं?",
+                        english: "Which operator conveniently accesses a named data-frame column?"
+                    },
+
+                    options: {
+                        hinglish: ["$", "@@", "##", "=>"],
+                        hindi: ["$", "@@", "##", "=>"],
+                        english: ["$", "@@", "##", "=>"]
+                    },
+
+                    answer: 0,
+
+                    explanation: {
+                        hinglish: "df$column syntax named column access karne ka convenient method hai.",
+                        hindi: "df$column syntax named column access करने का convenient तरीका है।",
+                        english: "df$column is a convenient way to access a named column."
+                    }
+                }
+            ]
+        },
+
+
+        {
+            id: "m2_l8",
+
+            title: {
+                hinglish: "Missing Values: NA, NaN aur NULL",
+                hindi: "Missing Values: NA, NaN और NULL",
+                english: "Missing Values: NA, NaN and NULL"
+            },
+
+            description: {
+                hinglish: "Missing aur undefined data ko correctly handle karna.",
+                hindi: "Missing और undefined data को correctly handle करना।",
+                english: "Understand and handle missing and undefined values."
+            },
+
+            theory: {
+                hinglish: `
+                    <h2>Missing Data</h2>
+
+                    <h3>NA</h3>
+
+                    <p>
+                        <strong>NA</strong> missing value ko represent karta hai.
+                    </p>
+
+                    <h3>NaN</h3>
+
+                    <p>
+                        <strong>NaN</strong> ka meaning "Not a Number" hota hai.
+                        Ye undefined numerical result se aa sakta hai.
+                    </p>
+
+                    <h3>NULL</h3>
+
+                    <p>
+                        <strong>NULL</strong> absence of an object/value
+                        ko represent karta hai.
+                    </p>
+
+                    <pre><code>
 x <- c(10, NA, 30)
 
 is.na(x)
-mean(x)
-mean(x, na.rm = TRUE)
 
-0 / 0
-is.nan(0 / 0)
+mean(x, na.rm = TRUE)
+                    </code></pre>
+
+                    <div class="callout warning">
+                        ⚠️ NA ko ignore karke calculation karni ho to
+                        function ke na.rm argument ko samjho.
+                    </div>
+                `,
+
+                hindi: `
+                    <h2>Missing Data</h2>
+
+                    <ul>
+                        <li><strong>NA:</strong> Missing value</li>
+                        <li><strong>NaN:</strong> Not a Number</li>
+                        <li><strong>NULL:</strong> Object/value की absence</li>
+                    </ul>
+                `,
+
+                english: `
+                    <h2>Missing Data</h2>
+
+                    <ul>
+                        <li><strong>NA:</strong> Missing value</li>
+                        <li><strong>NaN:</strong> Not a Number</li>
+                        <li><strong>NULL:</strong> Absence of an object/value</li>
+                    </ul>
+                `
+            },
+
+            code: {
+                hinglish: `
+x <- c(10, NA, 30)
+
+is.na(x)
+
+mean(x)
+
+mean(x, na.rm = TRUE)
 `,
 
-            output: `
+                hindi: `
+x <- c(10, NA, 30)
+
+is.na(x)
+
+mean(x)
+
+mean(x, na.rm = TRUE)
+`,
+
+                english: `
+x <- c(10, NA, 30)
+
+is.na(x)
+
+mean(x)
+
+mean(x, na.rm = TRUE)
+`
+            },
+
+            output: {
+                hinglish: `
 [1] FALSE TRUE FALSE
 
 [1] NA
 
 [1] 20
-
-[1] NaN
-
-[1] TRUE
 `,
 
-            quiz: [
-                {
-                    question: "NA commonly kya represent karta hai?",
-                    options: [
-                        "Missing/unknown value",
-                        "Always zero",
-                        "Always false",
-                        "File path"
-                    ],
-                    answer: 0,
-                    explanation: "NA missing ya unknown value ko represent karta hai."
-                }
-            ]
-        },
+                hindi: `
+[1] FALSE TRUE FALSE
 
-        {
-            id: "m2-l9",
-            title: "Subsetting: [, [[ and $",
-            description: "R objects ke andar se precise data extract karna.",
+[1] NA
 
-            concept: `
-                <h2>Subsetting in R</h2>
-
-                <p>
-                    R mein subsetting extremely powerful hai.
-                    Common operators:
-                </p>
-
-                <ul>
-                    <li><strong>[]</strong> — subset</li>
-                    <li><strong>[[]]</strong> — single element/component extract</li>
-                    <li><strong>$</strong> — named component access</li>
-                </ul>
-
-                <h3>Vector</h3>
-
-                <pre>
-x <- c(10, 20, 30)
-x[2]
-                </pre>
-
-                <h3>Data Frame</h3>
-
-                <pre>
-df$score
-df[1, ]
-df[, "score"]
-                </pre>
-
-                <div class="callout">
-                    <strong>🧠 Master This</strong>
-                    <p>
-                        R programming mein [, [[ aur $ ko correctly understand karna
-                        advanced data manipulation ke liye foundational skill hai.
-                    </p>
-                </div>
-            `,
-
-            code: `
-x <- c(10, 20, 30)
-
-x[2]
-x[c(1, 3)]
-
-person <- list(
-    name = "Aman",
-    age = 24
-)
-
-person$name
-person[["age"]]
-person["age"]
-`,
-
-            output: `
 [1] 20
-
-[1] 10 30
-
-[1] "Aman"
-
-[1] 24
-
-$age
-[1] 24
 `,
+
+                english: `
+[1] FALSE TRUE FALSE
+
+[1] NA
+
+[1] 20
+`
+            },
 
             quiz: [
                 {
-                    question: "person[['age']] aur person['age'] mein important difference kya hai?",
-                    options: [
-                        "Pehla component extract karta hai, doosra sub-list deta hai",
-                        "Dono hamesha identical hote hain",
-                        "Dono file delete karte hain",
-                        "Dono package install karte hain"
-                    ],
+                    question: {
+                        hinglish: "NA ka use kisliye hota hai?",
+                        hindi: "NA का use किसलिए होता है?",
+                        english: "What does NA represent?"
+                    },
+
+                    options: {
+                        hinglish: [
+                            "Missing value",
+                            "A package",
+                            "A loop",
+                            "A matrix"
+                        ],
+                        hindi: [
+                            "Missing value",
+                            "A package",
+                            "A loop",
+                            "A matrix"
+                        ],
+                        english: [
+                            "Missing value",
+                            "A package",
+                            "A loop",
+                            "A matrix"
+                        ]
+                    },
+
                     answer: 0,
-                    explanation: "[[]] component ko extract karta hai, jabki [] subset/sub-list preserve kar sakta hai."
+
+                    explanation: {
+                        hinglish: "NA missing value ko represent karta hai.",
+                        hindi: "NA missing value को represent करता है।",
+                        english: "NA represents a missing value."
+                    }
                 }
             ]
         },
 
+
         {
-            id: "m2-l10",
-            title: "Attributes, Names & Dimensions",
-            description: "Objects ke metadata aur structure ko attributes ke through samjho.",
+            id: "m2_l9",
 
-            concept: `
-                <h2>Attributes</h2>
+            title: {
+                hinglish: "Functions in R",
+                hindi: "R में Functions",
+                english: "Functions in R"
+            },
 
-                <p>
-                    R objects ke saath additional metadata attach kiya ja sakta hai.
-                    Is metadata ko attributes ke through represent kiya jata hai.
-                </p>
+            description: {
+                hinglish: "Reusable aur modular R code likhna.",
+                hindi: "Reusable और modular R code लिखना।",
+                english: "Write reusable and modular R code."
+            },
 
-                <h3>Examples</h3>
+            theory: {
+                hinglish: `
+                    <h2>Functions</h2>
 
-                <ul>
-                    <li>names</li>
-                    <li>dim</li>
-                    <li>dimnames</li>
-                    <li>class</li>
-                </ul>
+                    <p>
+                        Function ek reusable block of code hai jo inputs
+                        leta hai aur output produce kar sakta hai.
+                    </p>
 
-                <p>
-                    Matrix ka dim attribute uski rows aur columns define karta hai.
-                    Named vector ke names attribute mein labels store hote hain.
-                </p>
-            `,
+                    <pre><code>
+square <- function(x) {
+    x ^ 2
+}
+                    </code></pre>
 
-            code: `
-x <- c(90, 80, 70)
+                    <p>
+                        Function call:
+                    </p>
 
-names(x) <- c("A", "B", "C")
+                    <pre><code>
+square(5)
+                    </code></pre>
 
-x
-attributes(x)
+                    <h3>Multiple arguments</h3>
 
-m <- matrix(1:6, nrow = 2)
+                    <pre><code>
+add_numbers <- function(a, b) {
+    a + b
+}
+                    </code></pre>
 
-attributes(m)
+                    <div class="callout tip">
+                        💡 Modular programming ka foundation functions hain.
+                        Research pipelines mein repeated analysis ko functions
+                        mein convert karna reproducibility improve karta hai.
+                    </div>
+                `,
+
+                hindi: `
+                    <h2>Functions</h2>
+
+                    <p>
+                        Function reusable code block है जो inputs लेकर
+                        output दे सकता है।
+                    </p>
+
+                    <pre><code>
+square <- function(x) {
+    x ^ 2
+}
+                    </code></pre>
+                `,
+
+                english: `
+                    <h2>Functions</h2>
+
+                    <p>
+                        A function is a reusable block of code that can
+                        accept inputs and produce an output.
+                    </p>
+
+                    <pre><code>
+square <- function(x) {
+    x ^ 2
+}
+                    </code></pre>
+                `
+            },
+
+            code: {
+                hinglish: `
+square <- function(x) {
+    x ^ 2
+}
+
+square(5)
+
+add_numbers <- function(a, b) {
+    a + b
+}
+
+add_numbers(10, 20)
 `,
 
-            output: `
- A  B  C
-90 80 70
+                hindi: `
+square <- function(x) {
+    x ^ 2
+}
 
-$names
-[1] "A" "B" "C"
+square(5)
 
-$dim
-[1] 2 3
+add_numbers <- function(a, b) {
+    a + b
+}
+
+add_numbers(10, 20)
 `,
+
+                english: `
+square <- function(x) {
+    x ^ 2
+}
+
+square(5)
+
+add_numbers <- function(a, b) {
+    a + b
+}
+
+add_numbers(10, 20)
+`
+            },
+
+            output: {
+                hinglish: `
+[1] 25
+
+[1] 30
+`,
+
+                hindi: `
+[1] 25
+
+[1] 30
+`,
+
+                english: `
+[1] 25
+
+[1] 30
+`
+            },
 
             quiz: [
                 {
-                    question: "names(x) kya provide kar sakta hai?",
-                    options: [
-                        "Vector elements ke labels",
-                        "Operating system",
-                        "RStudio version",
-                        "Internet connection"
-                    ],
+                    question: {
+                        hinglish: "R mein function define karne ke liye kya use hota hai?",
+                        hindi: "R में function define करने के लिए क्या use होता है?",
+                        english: "What is used to define a function in R?"
+                    },
+
+                    options: {
+                        hinglish: [
+                            "function()",
+                            "def()",
+                            "func{}",
+                            "create.function()"
+                        ],
+                        hindi: [
+                            "function()",
+                            "def()",
+                            "func{}",
+                            "create.function()"
+                        ],
+                        english: [
+                            "function()",
+                            "def()",
+                            "func{}",
+                            "create.function()"
+                        ]
+                    },
+
                     answer: 0,
-                    explanation: "names attribute vector elements ko labels provide karta hai."
+
+                    explanation: {
+                        hinglish: "R functions function() syntax se define hote hain.",
+                        hindi: "R functions function() syntax से define होते हैं।",
+                        english: "R functions are defined using function()."
+                    }
                 }
             ]
         },
 
+
         {
-            id: "m2-l11",
-            title: "S3 Object System",
-            description: "R ka flexible informal object-oriented system.",
+            id: "m2_l10",
 
-            concept: `
-                <h2>S3 Classes</h2>
+            title: {
+                hinglish: "S3 Classes",
+                hindi: "S3 Classes",
+                english: "S3 Classes"
+            },
 
-                <p>
-                    S3 R ka lightweight aur flexible object-oriented system hai.
-                    Ismein class generally object ke class attribute ke through define hoti hai.
-                </p>
+            description: {
+                hinglish: "R ke informal object-oriented system ko samjho.",
+                hindi: "R के informal object-oriented system को समझें।",
+                english: "Understand R's informal S3 object-oriented system."
+            },
 
-                <h3>Creating an S3 Object</h3>
+            theory: {
+                hinglish: `
+                    <h2>S3 Object System</h2>
 
-                <pre>
+                    <p>
+                        S3 R ka lightweight aur flexible object-oriented
+                        system hai.
+                    </p>
+
+                    <p>
+                        S3 class assign karne ke liye
+                        <strong>class()</strong> use kar sakte hain.
+                    </p>
+
+                    <pre><code>
 person <- list(
-    name = "Aman",
-    age = 24
+    name = "Student",
+    age = 22
 )
 
-class(person) <- "Person"
-                </pre>
+class(person) <- "person"
+                    </code></pre>
 
-                <h3>Generic Functions</h3>
+                    <h3>Generic Functions</h3>
 
-                <p>
-                    S3 systems mein generic functions different classes ke according
-                    different methods dispatch kar sakte hain.
-                </p>
+                    <p>
+                        S3 ka powerful concept method dispatch hai.
+                        Generic function object ki class ke basis par
+                        appropriate method select kar sakta hai.
+                    </p>
 
-                <pre>
-print.Person <- function(x) {
+                    <pre><code>
+print.person <- function(x) {
     cat("Name:", x$name, "\\n")
     cat("Age:", x$age, "\\n")
 }
-                </pre>
+                    </code></pre>
 
-                <div class="callout">
-                    <strong>🧠 Advanced Idea</strong>
+                    <div class="callout tip">
+                        💡 Bahut se familiar R objects aur methods
+                        S3 system ka use karte hain.
+                    </div>
+                `,
+
+                hindi: `
+                    <h2>S3 Classes</h2>
+
                     <p>
-                        Method dispatch ka matlab hai function ko object ki class
-                        ke according appropriate implementation choose karne dena.
+                        S3 R का lightweight और flexible object-oriented system है।
                     </p>
-                </div>
-            `,
 
-            code: `
+                    <p>
+                        इसमें class attribute के माध्यम से objects को
+                        अलग behavior दिया जा सकता है।
+                    </p>
+                `,
+
+                english: `
+                    <h2>S3 Classes</h2>
+
+                    <p>
+                        S3 is R's lightweight and flexible object-oriented
+                        system.
+                    </p>
+
+                    <p>
+                        S3 commonly relies on class attributes and
+                        generic-function method dispatch.
+                    </p>
+                `
+            },
+
+            code: {
+                hinglish: `
 person <- list(
-    name = "Aman",
-    age = 24
+    name = "CodeNexa Student",
+    age = 22
 )
 
-class(person) <- "Person"
+class(person) <- "person"
 
-print.Person <- function(x) {
+print.person <- function(x) {
     cat("Name:", x$name, "\\n")
     cat("Age:", x$age, "\\n")
 }
@@ -807,353 +1905,494 @@ print.Person <- function(x) {
 print(person)
 `,
 
-            output: `
-Name: Aman
-Age: 24
-`,
-
-            quiz: [
-                {
-                    question: "S3 class commonly kaise assign ki ja sakti hai?",
-                    options: [
-                        "class(x) <- 'ClassName'",
-                        "install.class(x)",
-                        "makeClass(x)",
-                        "newClassOnly(x)"
-                    ],
-                    answer: 0,
-                    explanation: "S3 objects ke class attribute ko class(x) <- 'ClassName' ke through set kiya ja sakta hai."
-                }
-            ]
-        },
-
-        {
-            id: "m2-l12",
-            title: "S4 Classes",
-            description: "Formal class definitions, slots aur validity checking.",
-
-            concept: `
-                <h2>S4 Object System</h2>
-
-                <p>
-                    S4 R ka more formal object-oriented system hai.
-                    Ismein class definition explicit hoti hai.
-                </p>
-
-                <h3>Key Concepts</h3>
-
-                <ul>
-                    <li>Class definitions</li>
-                    <li>Slots</li>
-                    <li>Formal validity</li>
-                    <li>Methods</li>
-                </ul>
-
-                <pre>
-setClass(
-    "Person",
-    slots = list(
-        name = "character",
-        age = "numeric"
-    )
-)
-                </pre>
-
-                <p>
-                    S4 objects ke slots ko <strong>@</strong> operator ke through access kiya jata hai.
-                </p>
-
-                <div class="callout">
-                    <strong>🎓 Research Connection</strong>
-                    <p>
-                        Formal object systems large scientific software,
-                        Bioconductor aur complex research workflows mein especially useful ho sakte hain.
-                    </p>
-                </div>
-            `,
-
-            code: `
-setClass(
-    "Person",
-    slots = list(
-        name = "character",
-        age = "numeric"
-    )
+                hindi: `
+person <- list(
+    name = "CodeNexa Student",
+    age = 22
 )
 
-p <- new(
-    "Person",
-    name = "Aman",
-    age = 24
-)
+class(person) <- "person"
 
-p@name
-p@age
-`,
-
-            output: `
-[1] "Aman"
-
-[1] 24
-`,
-
-            quiz: [
-                {
-                    question: "S4 object ke slot ko access karne ke liye commonly kya use hota hai?",
-                    options: [
-                        "@",
-                        "#",
-                        "%",
-                        "&"
-                    ],
-                    answer: 0,
-                    explanation: "S4 slots ko commonly @ operator se access kiya jata hai."
-                }
-            ]
-        },
-
-        {
-            id: "m2-l13",
-            title: "Environments & Scoping",
-            description: "R lexical scoping, environments aur variable lookup ko samjho.",
-
-            concept: `
-                <h2>Environments</h2>
-
-                <p>
-                    Environment names ko values se associate karta hai.
-                    R ke scoping model ko understand karne ke liye environments fundamental hain.
-                </p>
-
-                <h3>Function Scoping</h3>
-
-                <p>
-                    Jab function kisi variable ko use karta hai, R variable ko
-                    current environment se search karna start karta hai aur
-                    enclosing environments ke through lookup continue kar sakta hai.
-                </p>
-
-                <h3>Why Important?</h3>
-
-                <ul>
-                    <li>Functions</li>
-                    <li>Closures</li>
-                    <li>Packages</li>
-                    <li>Namespaces</li>
-                    <li>Advanced programming</li>
-                </ul>
-
-                <div class="callout">
-                    <strong>🧠 Deep R</strong>
-                    <p>
-                        R mein function ke behavior ko deeply understand karne ke liye
-                        lexical scoping aur environments ko samajhna essential hai.
-                    </p>
-                </div>
-            `,
-
-            code: `
-x <- 100
-
-f <- function() {
-    x <- 10
-    x + 5
+print.person <- function(x) {
+    cat("Name:", x$name, "\\n")
+    cat("Age:", x$age, "\\n")
 }
 
-f()
-x
+print(person)
 `,
 
-            output: `
-[1] 15
+                english: `
+person <- list(
+    name = "CodeNexa Student",
+    age = 22
+)
 
-[1] 100
+class(person) <- "person"
+
+print.person <- function(x) {
+    cat("Name:", x$name, "\\n")
+    cat("Age:", x$age, "\\n")
+}
+
+print(person)
+`
+            },
+
+            output: {
+                hinglish: `
+Name: CodeNexa Student
+Age: 22
 `,
+
+                hindi: `
+Name: CodeNexa Student
+Age: 22
+`,
+
+                english: `
+Name: CodeNexa Student
+Age: 22
+`
+            },
 
             quiz: [
                 {
-                    question: "Function ke andar x <- 10 karne se global x automatically change hota hai?",
-                    options: [
-                        "Normally nahi",
-                        "Hamesha hota hai",
-                        "Only Windows par",
-                        "Only Linux par"
-                    ],
+                    question: {
+                        hinglish: "S3 R mein kis concept se related hai?",
+                        hindi: "S3 R में किस concept से related है?",
+                        english: "What concept is S3 associated with in R?"
+                    },
+
+                    options: {
+                        hinglish: [
+                            "Object-oriented programming",
+                            "HTML",
+                            "Operating systems",
+                            "Database servers"
+                        ],
+                        hindi: [
+                            "Object-oriented programming",
+                            "HTML",
+                            "Operating systems",
+                            "Database servers"
+                        ],
+                        english: [
+                            "Object-oriented programming",
+                            "HTML",
+                            "Operating systems",
+                            "Database servers"
+                        ]
+                    },
+
                     answer: 0,
-                    explanation: "Local assignment function ke local environment mein object create/update kar sakta hai."
+
+                    explanation: {
+                        hinglish: "S3 R ka object-oriented system hai.",
+                        hindi: "S3 R का object-oriented system है।",
+                        english: "S3 is one of R's object-oriented systems."
+                    }
                 }
             ]
         },
 
+
         {
-            id: "m2-l14",
-            title: "Base R Apply Family",
-            description: "apply(), lapply(), sapply(), vapply() aur tapply() ka conceptual framework.",
+            id: "m2_l11",
 
-            concept: `
-                <h2>Apply Family</h2>
+            title: {
+                hinglish: "S4 Classes",
+                hindi: "S4 Classes",
+                english: "S4 Classes"
+            },
 
-                <p>
-                    R ki apply family repetitive operations ko concise form mein
-                    express karne ke liye powerful tools provide karti hai.
-                </p>
+            description: {
+                hinglish: "Formal aur strict object-oriented programming in R.",
+                hindi: "R में formal और strict object-oriented programming.",
+                english: "Learn R's formal and structured S4 object system."
+            },
 
-                <h3>Major Functions</h3>
+            theory: {
+                hinglish: `
+                    <h2>S4 Object System</h2>
 
-                <ul>
-                    <li><strong>apply()</strong> — arrays/matrices par margins ke along</li>
-                    <li><strong>lapply()</strong> — list-like output</li>
-                    <li><strong>sapply()</strong> — simplified output when possible</li>
-                    <li><strong>vapply()</strong> — expected return type explicitly specify karta hai</li>
-                    <li><strong>tapply()</strong> — groups ke according function apply karta hai</li>
-                </ul>
-
-                <div class="callout">
-                    <strong>💡 Best Practice</strong>
                     <p>
-                        vapply() explicit output type enforce karne ke karan
-                        predictable programming workflows mein useful ho sakta hai.
+                        S4 R ka more formal object-oriented system hai.
+                        Isme class definition, slots aur validity rules
+                        explicitly define kiye ja sakte hain.
                     </p>
-                </div>
-            `,
 
-            code: `
-x <- list(
-    a = 1:3,
-    b = 4:6,
-    c = 7:9
+                    <h3>Class definition</h3>
+
+                    <pre><code>
+setClass(
+    "Researcher",
+    slots = list(
+        name = "character",
+        publications = "numeric"
+    )
+)
+                    </code></pre>
+
+                    <h3>Object create karna</h3>
+
+                    <pre><code>
+r <- new(
+    "Researcher",
+    name = "Student",
+    publications = 5
+)
+                    </code></pre>
+
+                    <p>
+                        S4 ka use complex scientific software aur
+                        specialized Bioconductor objects mein frequently
+                        dekha jaata hai.
+                    </p>
+
+                    <div class="callout tip">
+                        💡 S3 flexible hai, S4 comparatively formal aur
+                        strict structure provide karta hai.
+                    </div>
+                `,
+
+                hindi: `
+                    <h2>S4 Object System</h2>
+
+                    <p>
+                        S4 R का formal object-oriented system है।
+                        इसमें classes और slots explicitly define किए जाते हैं।
+                    </p>
+                `,
+
+                english: `
+                    <h2>S4 Object System</h2>
+
+                    <p>
+                        S4 is a more formal object-oriented system in R.
+                        It supports explicit class definitions, slots and
+                        structured method dispatch.
+                    </p>
+
+                    <p>
+                        S4 is particularly important in complex scientific
+                        software and Bioconductor ecosystems.
+                    </p>
+                `
+            },
+
+            code: {
+                hinglish: `
+setClass(
+    "Researcher",
+    slots = list(
+        name = "character",
+        publications = "numeric"
+    )
 )
 
-lapply(x, mean)
-sapply(x, mean)
+r <- new(
+    "Researcher",
+    name = "CodeNexa Student",
+    publications = 5
+)
 
-values <- c(10, 20, 30, 40)
-groups <- c("A", "A", "B", "B")
-
-tapply(values, groups, mean)
+r@name
+r@publications
 `,
 
-            output: `
-$a
-[1] 2
+                hindi: `
+setClass(
+    "Researcher",
+    slots = list(
+        name = "character",
+        publications = "numeric"
+    )
+)
 
-$b
+r <- new(
+    "Researcher",
+    name = "CodeNexa Student",
+    publications = 5
+)
+
+r@name
+r@publications
+`,
+
+                english: `
+setClass(
+    "Researcher",
+    slots = list(
+        name = "character",
+        publications = "numeric"
+    )
+)
+
+r <- new(
+    "Researcher",
+    name = "CodeNexa Student",
+    publications = 5
+)
+
+r@name
+r@publications
+`
+            },
+
+            output: {
+                hinglish: `
+[1] "CodeNexa Student"
+
 [1] 5
-
-$c
-[1] 8
-
-a b c
-2 5 8
-
- A  B
-15 35
 `,
+
+                hindi: `
+[1] "CodeNexa Student"
+
+[1] 5
+`,
+
+                english: `
+[1] "CodeNexa Student"
+
+[1] 5
+`
+            },
 
             quiz: [
                 {
-                    question: "lapply() generally kya return karta hai?",
-                    options: [
-                        "List",
-                        "Always matrix",
-                        "Always character",
-                        "Operating system"
-                    ],
+                    question: {
+                        hinglish: "S4 class define karne ke liye kaunsa function use hota hai?",
+                        hindi: "S4 class define करने के लिए कौन-सा function use होता है?",
+                        english: "Which function is used to define an S4 class?"
+                    },
+
+                    options: {
+                        hinglish: [
+                            "setClass()",
+                            "makeClass()",
+                            "class.new()",
+                            "defineS4()"
+                        ],
+                        hindi: [
+                            "setClass()",
+                            "makeClass()",
+                            "class.new()",
+                            "defineS4()"
+                        ],
+                        english: [
+                            "setClass()",
+                            "makeClass()",
+                            "class.new()",
+                            "defineS4()"
+                        ]
+                    },
+
                     answer: 0,
-                    explanation: "lapply() generally list return karta hai."
+
+                    explanation: {
+                        hinglish: "S4 class definition ke liye setClass() use hota hai.",
+                        hindi: "S4 class definition के लिए setClass() use होता है।",
+                        english: "setClass() is used to define an S4 class."
+                    }
                 }
             ]
         },
 
+
         {
-            id: "m2-l15",
-            title: "Base R Data Manipulation Challenge",
-            description: "Vectors, data frames, factors aur subsetting ko ek practical workflow mein combine karo.",
+            id: "m2_l12",
 
-            concept: `
-                <h2>Integrated Base R Workflow</h2>
+            title: {
+                hinglish: "Base R Control Flow",
+                hindi: "Base R Control Flow",
+                english: "Base R Control Flow"
+            },
 
-                <p>
-                    Ab hum multiple Base R concepts ko combine karenge.
-                    Ye workflow future Tidyverse aur Statistics modules ke liye foundation banega.
-                </p>
+            description: {
+                hinglish: "Conditions aur loops se program ka flow control karna.",
+                hindi: "Conditions और loops से program flow control करना।",
+                english: "Control program flow using conditions and loops."
+            },
 
-                <h3>Example Dataset</h3>
+            theory: {
+                hinglish: `
+                    <h2>Control Flow</h2>
 
-                <pre>
-students <- data.frame(
-    name = c("A", "B", "C", "D"),
-    group = factor(c("Control", "Treatment", "Control", "Treatment")),
-    score = c(72, 91, 84, 88)
-)
-                </pre>
+                    <h3>if / else</h3>
 
-                <h3>Typical Questions</h3>
+                    <pre><code>
+score <- 85
 
-                <ul>
-                    <li>Average score kya hai?</li>
-                    <li>Treatment group ka average kya hai?</li>
-                    <li>80 se greater scores kaunse hain?</li>
-                    <li>Highest score kis student ka hai?</li>
-                </ul>
+if (score >= 50) {
+    print("Pass")
+} else {
+    print("Fail")
+}
+                    </code></pre>
 
-                <div class="callout">
-                    <strong>🎯 Goal</strong>
+                    <h3>for loop</h3>
+
+                    <pre><code>
+for (i in 1:5) {
+    print(i)
+}
+                    </code></pre>
+
+                    <h3>while loop</h3>
+
+                    <pre><code>
+i <- 1
+
+while (i <= 5) {
+    print(i)
+    i <- i + 1
+}
+                    </code></pre>
+
                     <p>
-                        Base R mein data ko inspect, subset aur summarize karna
-                        confidently aana chahiye before moving to advanced data wrangling.
+                        Modern R programming mein vectorization aur
+                        apply-family functions bhi important hain, lekin
+                        control flow fundamentals samajhna zaroori hai.
                     </p>
-                </div>
-            `,
+                `,
 
-            code: `
-students <- data.frame(
-    name = c("A", "B", "C", "D"),
-    group = factor(c("Control", "Treatment", "Control", "Treatment")),
-    score = c(72, 91, 84, 88)
-)
+                hindi: `
+                    <h2>Control Flow</h2>
 
-mean(students$score)
+                    <p>
+                        if/else और loops program के execution flow को control करते हैं।
+                    </p>
+                `,
 
-students[students$score > 80, ]
+                english: `
+                    <h2>Control Flow</h2>
 
-tapply(
-    students$score,
-    students$group,
-    mean
-)
+                    <p>
+                        Control-flow constructs determine which parts of
+                        a program execute and how repeatedly they execute.
+                    </p>
 
-students[which.max(students$score), ]
+                    <ul>
+                        <li>if / else</li>
+                        <li>for</li>
+                        <li>while</li>
+                    </ul>
+                `
+            },
+
+            code: {
+                hinglish: `
+score <- 85
+
+if (score >= 50) {
+    print("Pass")
+} else {
+    print("Fail")
+}
+
+for (i in 1:5) {
+    print(i)
+}
 `,
 
-            output: `
-[1] 83.75
+                hindi: `
+score <- 85
 
-  name     group score
-2    B Treatment    91
-3    C   Control    84
-4    D Treatment    88
+if (score >= 50) {
+    print("Pass")
+} else {
+    print("Fail")
+}
 
-Control Treatment
-   78       89.5
-
-  name     group score
-2    B Treatment    91
+for (i in 1:5) {
+    print(i)
+}
 `,
+
+                english: `
+score <- 85
+
+if (score >= 50) {
+    print("Pass")
+} else {
+    print("Fail")
+}
+
+for (i in 1:5) {
+    print(i)
+}
+`
+            },
+
+            output: {
+                hinglish: `
+[1] "Pass"
+[1] 1
+[1] 2
+[1] 3
+[1] 4
+[1] 5
+`,
+
+                hindi: `
+[1] "Pass"
+[1] 1
+[1] 2
+[1] 3
+[1] 4
+[1] 5
+`,
+
+                english: `
+[1] "Pass"
+[1] 1
+[1] 2
+[1] 3
+[1] 4
+[1] 5
+`
+            },
 
             quiz: [
                 {
-                    question: "which.max(students$score) kya identify karta hai?",
-                    options: [
-                        "Maximum value ka index",
-                        "Minimum value",
-                        "Mean value",
-                        "Factor levels"
-                    ],
+                    question: {
+                        hinglish: "Condition check karne ke liye kaunsa construct use hota hai?",
+                        hindi: "Condition check करने के लिए कौन-सा construct use होता है?",
+                        english: "Which construct is used to check a condition?"
+                    },
+
+                    options: {
+                        hinglish: [
+                            "if",
+                            "loop",
+                            "package",
+                            "matrix"
+                        ],
+                        hindi: [
+                            "if",
+                            "loop",
+                            "package",
+                            "matrix"
+                        ],
+                        english: [
+                            "if",
+                            "loop",
+                            "package",
+                            "matrix"
+                        ]
+                    },
+
                     answer: 0,
-                    explanation: "which.max() maximum value ka first matching index return karta hai."
+
+                    explanation: {
+                        hinglish: "if condition ko evaluate karta hai.",
+                        hindi: "if condition को evaluate करता है।",
+                        english: "if evaluates a condition."
+                    }
                 }
             ]
         }
+
     ]
 };
