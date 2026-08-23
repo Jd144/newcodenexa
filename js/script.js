@@ -1,1163 +1,1825 @@
 ﻿/* =========================================================
-   CodeNexa Academy
-   Main LMS Loader Engine
+   CODENEXA ACADEMY
+   MAIN LMS LOADER ENGINE
    ========================================================= */
 
-(function () {
-    "use strict";
+"use strict";
 
-    const STORAGE_KEY = "codenexa_progress";
-    const LANGUAGE_KEY = "codenexa_language";
+/*
+   CodeNexa architecture:
 
-    const state = {
-        modules: [],
-        currentModule: 0,
-        currentLesson: 0,
-        language: localStorage.getItem(LANGUAGE_KEY) || "hinglish",
-        progress: loadProgress()
-    };
+   index.html
+        ↓
+   course.html
+        ↓
+   script.js
+        ↓
+   module0 → module5
+        ↓
+   Lessons / Theory / Lab / Quiz
+        ↓
+   LocalStorage Progress
+*/
 
-    /* =========================================================
-       STORAGE
-       ========================================================= */
 
-    function loadProgress() {
-        try {
-            return JSON.parse(
-                localStorage.getItem(STORAGE_KEY)
-            ) || {
-                completedLessons: [],
-                lastModule: 0,
-                lastLesson: 0
-            };
-        } catch (error) {
-            return {
-                completedLessons: [],
-                lastModule: 0,
-                lastLesson: 0
-            };
+/* =========================================================
+   GLOBAL STATE
+   ========================================================= */
+
+const CodeNexa = {
+
+    modules: [],
+
+    currentModule: 0,
+
+    currentLesson: 0,
+
+    currentLanguage:
+        localStorage.getItem("codenexa_language")
+        || "hinglish",
+
+    progress:
+        JSON.parse(
+            localStorage.getItem("codenexa_progress")
+            || "{}"
+        )
+
+};
+
+
+/* =========================================================
+   MODULE FILES
+   ========================================================= */
+
+const MODULE_FILES = [
+
+    "js/data/module0_cmd.js",
+
+    "js/data/module1_rstudio.js",
+
+    "js/data/module2_base_r.js",
+
+    "js/data/module3_tidyverse.js",
+
+    "js/data/module4_stats.js",
+
+    "js/data/module5_ml.js"
+
+];
+
+
+/* =========================================================
+   DOM HELPERS
+   ========================================================= */
+
+const $ = (selector) =>
+    document.querySelector(selector);
+
+
+const $$ = (selector) =>
+    document.querySelectorAll(selector);
+
+
+/* =========================================================
+   INITIALIZE APPLICATION
+   ========================================================= */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    initializeCodeNexa
+);
+
+
+async function initializeCodeNexa() {
+
+    try {
+
+        showLoading();
+
+        await loadAllModules();
+
+        setupLanguageSelector();
+
+        setupTabs();
+
+        setupNavigationButtons();
+
+        renderModuleNavigation();
+
+        updateProgress();
+
+        hideLoading();
+
+        /*
+           If saved progress exists,
+           open the last visited lesson.
+        */
+
+        const savedPosition =
+            CodeNexa.progress.lastPosition;
+
+        if (
+            savedPosition &&
+            CodeNexa.modules[savedPosition.module]
+        ) {
+
+            CodeNexa.currentModule =
+                savedPosition.module;
+
+            CodeNexa.currentLesson =
+                savedPosition.lesson;
+
         }
-    }
 
-    function saveProgress() {
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(state.progress)
+        openLesson(
+            CodeNexa.currentModule,
+            CodeNexa.currentLesson
         );
+
     }
 
-    function lessonKey(moduleId, lessonId) {
-        return `${moduleId}:${lessonId}`;
+    catch (error) {
+
+        console.error(
+            "CodeNexa initialization error:",
+            error
+        );
+
+        showError(
+            "Course data load nahi ho paya. Please refresh the page."
+        );
+
     }
 
-    /* =========================================================
-       MODULE LOADER
-       ========================================================= */
+}
 
-    async function loadModules() {
-        const moduleFiles = [
-            "module0_cmd.js",
-            "module1_rstudio.js",
-            "module2_base_r.js",
-            "module3_tidyverse.js",
-            "module4_stats.js",
-            "module5_ml.js"
-        ];
 
-        const basePath = "js/data/";
+/* =========================================================
+   LOAD ALL MODULE FILES
+   ========================================================= */
 
-        for (const file of moduleFiles) {
-            try {
-                await loadScript(basePath + file);
-            } catch (error) {
-                console.error(
-                    "Failed to load module:",
-                    file,
-                    error
+async function loadAllModules() {
+
+    CodeNexa.modules = [];
+
+    for (
+        const file of MODULE_FILES
+    ) {
+
+        try {
+
+            const moduleData =
+                await loadJavaScriptModule(file);
+
+            if (moduleData) {
+
+                CodeNexa.modules.push(
+                    moduleData
                 );
+
             }
+
         }
 
-        collectModules();
+        catch (error) {
+
+            console.error(
+                "Failed to load:",
+                file,
+                error
+            );
+
+        }
+
     }
 
-    function loadScript(src) {
-        return new Promise((resolve, reject) => {
-            const script = document.createElement("script");
+    if (
+        CodeNexa.modules.length === 0
+    ) {
 
-            script.src = src;
-            script.async = false;
+        throw new Error(
+            "No course modules found."
+        );
 
-            script.onload = () => resolve();
-            script.onerror = () =>
+    }
+
+}
+
+
+/* =========================================================
+   DYNAMIC JS MODULE LOADER
+   ========================================================= */
+
+function loadJavaScriptModule(file) {
+
+    return new Promise(
+        (resolve, reject) => {
+
+            const existing =
+                document.querySelector(
+                    `script[data-module="${file}"]`
+                );
+
+            if (existing) {
+
+                resolve(
+                    window.CodeNexaModules?.[
+                        getModuleName(file)
+                    ]
+                );
+
+                return;
+
+            }
+
+
+            const script =
+                document.createElement("script");
+
+            script.src = file;
+
+            script.dataset.module = file;
+
+            script.onload = () => {
+
+                const moduleName =
+                    getModuleName(file);
+
+                const moduleData =
+                    window.CodeNexaModules?.[
+                        moduleName
+                    ];
+
+                if (moduleData) {
+
+                    resolve(moduleData);
+
+                }
+
+                else {
+
+                    reject(
+                        new Error(
+                            `Module data not found: ${moduleName}`
+                        )
+                    );
+
+                }
+
+            };
+
+
+            script.onerror = () => {
+
                 reject(
                     new Error(
-                        `Could not load ${src}`
+                        `Unable to load ${file}`
                     )
                 );
 
+            };
+
+
             document.head.appendChild(script);
-        });
-    }
 
-    function collectModules() {
-        if (
-            !window.CodeNexaModules ||
-            typeof window.CodeNexaModules !== "object"
-        ) {
-            console.error(
-                "CodeNexaModules object not found."
-            );
-
-            return;
         }
+    );
 
-        state.modules = Object.keys(
-            window.CodeNexaModules
-        )
-            .sort((a, b) => Number(a) - Number(b))
-            .map(
-                key =>
-                    window.CodeNexaModules[key]
-            );
+}
 
-        console.log(
-            "CodeNexa modules loaded:",
-            state.modules
-        );
 
-        renderApplication();
-    }
+/* =========================================================
+   GET MODULE NAME
+   ========================================================= */
 
-    /* =========================================================
-       APPLICATION RENDER
-       ========================================================= */
+function getModuleName(file) {
 
-    function renderApplication() {
-        renderModuleList();
-        renderLesson();
-        updateProgress();
-        updateResumeInfo();
-    }
+    const filename =
+        file
+        .split("/")
+        .pop()
+        .replace(".js", "");
 
-    /* =========================================================
-       MODULE LIST
-       ========================================================= */
+    return filename;
 
-    function renderModuleList() {
-        const container =
-            document.querySelector(
-                "#moduleList"
-            );
+}
 
-        if (!container) return;
 
-        container.innerHTML = "";
+/* =========================================================
+   MODULE SIDEBAR
+   ========================================================= */
 
-        state.modules.forEach(
-            (module, index) => {
-                const button =
-                    document.createElement("button");
+function renderModuleNavigation() {
 
-                button.className =
-                    "codenexa-module-item";
+    const container =
+        $("#moduleNavigation");
 
-                if (
-                    index ===
-                    state.currentModule
-                ) {
-                    button.classList.add(
-                        "active"
-                    );
-                }
+    if (!container) return;
 
-                const totalLessons =
-                    Array.isArray(module.lessons)
-                        ? module.lessons.length
-                        : 0;
+    container.innerHTML = "";
 
-                const completed =
-                    getCompletedLessonsForModule(
-                        module
-                    );
 
-                button.innerHTML = `
-                    <span class="module-number">
-                        Module ${index}
-                    </span>
+    CodeNexa.modules.forEach(
+        (module, index) => {
+
+            const item =
+                document.createElement("div");
+
+            item.className =
+                "module-item";
+
+
+            const button =
+                document.createElement("button");
+
+            button.className =
+                "module-button";
+
+
+            if (
+                index === CodeNexa.currentModule
+            ) {
+
+                button.classList.add(
+                    "active"
+                );
+
+            }
+
+
+            const lessonCount =
+                module.lessons?.length || 0;
+
+
+            button.innerHTML = `
+
+                <span class="module-number">
+                    M${index}
+                </span>
+
+                <span class="module-info">
 
                     <span class="module-title">
                         ${escapeHTML(
-                            module.title || ""
+                            getLocalized(
+                                module.title
+                            )
                         )}
                     </span>
 
-                    <span class="module-progress">
-                        ${completed}/${totalLessons}
-                        lessons
+                    <span class="module-lessons">
+                        ${lessonCount} Lessons
                     </span>
-                `;
 
-                button.addEventListener(
-                    "click",
-                    () => {
-                        openModule(index);
-                    }
-                );
+                </span>
 
-                container.appendChild(button);
-            }
-        );
-    }
+            `;
 
-    /* =========================================================
-       LESSON LIST
-       ========================================================= */
 
-    function renderLessonList() {
-        const container =
-            document.querySelector(
-                "#lessonList"
+            button.addEventListener(
+                "click",
+                () => {
+
+                    CodeNexa.currentModule =
+                        index;
+
+                    CodeNexa.currentLesson =
+                        0;
+
+                    renderModuleNavigation();
+
+                    renderLessonNavigation();
+
+                    openLesson(
+                        index,
+                        0
+                    );
+
+                }
             );
 
-        if (!container) return;
 
-        const module =
-            state.modules[
-                state.currentModule
-            ];
+            item.appendChild(button);
 
-        if (!module) return;
+            container.appendChild(item);
 
-        container.innerHTML = "";
-
-        module.lessons.forEach(
-            (lesson, index) => {
-                const button =
-                    document.createElement("button");
-
-                button.className =
-                    "codenexa-lesson-item";
-
-                if (
-                    index ===
-                    state.currentLesson
-                ) {
-                    button.classList.add(
-                        "active"
-                    );
-                }
-
-                const key = lessonKey(
-                    module.id,
-                    lesson.id
-                );
-
-                if (
-                    state.progress
-                        .completedLessons
-                        .includes(key)
-                ) {
-                    button.classList.add(
-                        "completed"
-                    );
-                }
-
-                button.innerHTML = `
-                    <span>
-                        ${index + 1}.
-                        ${escapeHTML(
-                            lesson.title || ""
-                        )}
-                    </span>
-
-                    ${
-                        state.progress.completedLessons.includes(
-                            key
-                        )
-                            ? "<span>✓</span>"
-                            : ""
-                    }
-                `;
-
-                button.addEventListener(
-                    "click",
-                    () => {
-                        openLesson(
-                            state.currentModule,
-                            index
-                        );
-                    }
-                );
-
-                container.appendChild(button);
-            }
-        );
-    }
-
-    /* =========================================================
-       OPEN MODULE
-       ========================================================= */
-
-    function openModule(index) {
-        if (
-            index < 0 ||
-            index >= state.modules.length
-        ) {
-            return;
         }
+    );
 
-        state.currentModule = index;
-        state.currentLesson = 0;
+}
 
-        renderModuleList();
-        renderLessonList();
-        renderLesson();
-        updateProgress();
 
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        });
-    }
+/* =========================================================
+   LESSON NAVIGATION
+   ========================================================= */
 
-    /* =========================================================
-       OPEN LESSON
-       ========================================================= */
+function renderLessonNavigation() {
 
-    function openLesson(
+    const container =
+        $("#lessonNavigation");
+
+    if (!container) return;
+
+
+    const module =
+        CodeNexa.modules[
+            CodeNexa.currentModule
+        ];
+
+
+    if (!module) return;
+
+
+    container.innerHTML = "";
+
+
+    module.lessons.forEach(
+        (lesson, index) => {
+
+            const button =
+                document.createElement("button");
+
+            button.className =
+                "lesson-button";
+
+
+            if (
+                index === CodeNexa.currentLesson
+            ) {
+
+                button.classList.add(
+                    "active"
+                );
+
+            }
+
+
+            if (
+                isLessonCompleted(
+                    CodeNexa.currentModule,
+                    index
+                )
+            ) {
+
+                button.classList.add(
+                    "completed"
+                );
+
+            }
+
+
+            button.textContent =
+
+                `${index + 1}. ` +
+                getLocalized(
+                    lesson.title
+                );
+
+
+            button.addEventListener(
+                "click",
+                () => {
+
+                    openLesson(
+                        CodeNexa.currentModule,
+                        index
+                    );
+
+                }
+            );
+
+
+            container.appendChild(button);
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   OPEN LESSON
+   ========================================================= */
+
+function openLesson(
+    moduleIndex,
+    lessonIndex
+) {
+
+    const module =
+        CodeNexa.modules[
+            moduleIndex
+        ];
+
+    if (!module) return;
+
+
+    const lesson =
+        module.lessons?.[
+            lessonIndex
+        ];
+
+    if (!lesson) return;
+
+
+    CodeNexa.currentModule =
+        moduleIndex;
+
+    CodeNexa.currentLesson =
+        lessonIndex;
+
+
+    saveLastPosition(
         moduleIndex,
         lessonIndex
-    ) {
-        const module =
-            state.modules[moduleIndex];
+    );
 
-        if (!module) return;
 
-        if (
-            lessonIndex < 0 ||
-            lessonIndex >= module.lessons.length
-        ) {
-            return;
-        }
+    updateCourseHeader(
+        module,
+        lesson
+    );
 
-        state.currentModule =
-            moduleIndex;
 
-        state.currentLesson =
-            lessonIndex;
+    renderLessonNavigation();
 
-        state.progress.lastModule =
-            moduleIndex;
+    renderTheory(
+        lesson
+    );
 
-        state.progress.lastLesson =
-            lessonIndex;
+    renderLab(
+        lesson
+    );
 
-        saveProgress();
+    renderQuiz(
+        lesson
+    );
 
-        renderModuleList();
-        renderLessonList();
-        renderLesson();
 
-        updateProgress();
+    showLessonInterface();
 
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        });
+    updateNavigationButtons();
+
+    updateProgress();
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+
+/* =========================================================
+   COURSE HEADER
+   ========================================================= */
+
+function updateCourseHeader(
+    module,
+    lesson
+) {
+
+    const title =
+        $("#courseTitle");
+
+    const description =
+        $("#courseDescription");
+
+
+    if (title) {
+
+        title.textContent =
+            getLocalized(
+                lesson.title
+                || module.title
+            );
+
     }
 
-    /* =========================================================
-       LESSON RENDER
-       ========================================================= */
 
-    function renderLesson() {
-        const concept =
-            document.querySelector(
-                "#conceptContent"
+    if (description) {
+
+        description.textContent =
+            getLocalized(
+                lesson.description
+                || module.description
+                || ""
             );
 
-        const code =
-            document.querySelector(
-                "#codeContent"
-            );
-
-        const output =
-            document.querySelector(
-                "#outputContent"
-            );
-
-        const title =
-            document.querySelector(
-                "#lessonTitle"
-            );
-
-        const lessonCounter =
-            document.querySelector(
-                "#lessonCounter"
-            );
-
-        const quiz =
-            document.querySelector(
-                "#quizContent"
-            );
-
-        const module =
-            state.modules[
-                state.currentModule
-            ];
-
-        if (!module) return;
-
-        const lesson =
-            module.lessons[
-                state.currentLesson
-            ];
-
-        if (!lesson) return;
-
-        if (title) {
-            title.textContent =
-                lesson.title || "";
-        }
-
-        if (lessonCounter) {
-            lessonCounter.textContent =
-                `Module ${
-                    state.currentModule
-                } • Lesson ${
-                    state.currentLesson + 1
-                } of ${
-                    module.lessons.length
-                }`;
-        }
-
-        if (concept) {
-            concept.innerHTML =
-                lesson.concept ||
-                "<p>No theory available.</p>";
-        }
-
-        if (code) {
-            code.textContent =
-                lesson.code || "";
-        }
-
-        if (output) {
-            output.textContent =
-                lesson.output ||
-                "No expected output provided.";
-        }
-
-        renderQuiz(lesson);
-
-        updateNavigationButtons();
     }
 
-    /* =========================================================
-       QUIZ
-       ========================================================= */
+}
 
-    function renderQuiz(lesson) {
-        const container =
-            document.querySelector(
-                "#quizContent"
-            );
 
-        if (!container) return;
+/* =========================================================
+   THEORY
+   ========================================================= */
 
-        container.innerHTML = "";
+function renderTheory(
+    lesson
+) {
 
-        if (
-            !Array.isArray(lesson.quiz) ||
-            lesson.quiz.length === 0
-        ) {
-            container.innerHTML =
-                "<p>No quiz available for this lesson.</p>";
+    const container =
+        $("#theoryContent");
 
-            return;
-        }
+    if (!container) return;
 
-        lesson.quiz.forEach(
-            (question, qIndex) => {
-                const wrapper =
-                    document.createElement(
-                        "div"
-                    );
 
-                wrapper.className =
-                    "codenexa-question";
-
-                const title =
-                    document.createElement(
-                        "h3"
-                    );
-
-                title.textContent =
-                    `${qIndex + 1}. ${
-                        question.question
-                    }`;
-
-                wrapper.appendChild(title);
-
-                question.options.forEach(
-                    (option, optionIndex) => {
-                        const button =
-                            document.createElement(
-                                "button"
-                            );
-
-                        button.className =
-                            "quiz-option";
-
-                        button.textContent =
-                            option;
-
-                        button.addEventListener(
-                            "click",
-                            () => {
-                                checkAnswer(
-                                    button,
-                                    question,
-                                    optionIndex,
-                                    wrapper
-                                );
-                            }
-                        );
-
-                        wrapper.appendChild(
-                            button
-                        );
-                    }
-                );
-
-                const feedback =
-                    document.createElement(
-                        "div"
-                    );
-
-                feedback.className =
-                    "quiz-feedback";
-
-                wrapper.appendChild(
-                    feedback
-                );
-
-                container.appendChild(
-                    wrapper
-                );
-            }
-        );
-    }
-
-    function checkAnswer(
-        button,
-        question,
-        selectedIndex,
-        wrapper
-    ) {
-        const feedback =
-            wrapper.querySelector(
-                ".quiz-feedback"
-            );
-
-        const options =
-            wrapper.querySelectorAll(
-                ".quiz-option"
-            );
-
-        options.forEach(
-            option =>
-                (option.disabled = true)
+    const theory =
+        getLocalized(
+            lesson.theory
+            || lesson.content
+            || ""
         );
 
-        if (
-            selectedIndex ===
-            question.answer
-        ) {
-            button.classList.add(
-                "correct"
-            );
 
-            feedback.className =
-                "quiz-feedback correct";
+    container.innerHTML =
 
-            feedback.innerHTML = `
-                <strong>✓ Correct!</strong>
-                <p>
-                    ${
-                        question.explanation ||
-                        "Good job."
-                    }
-                </p>
-            `;
+        `<div class="theory-content">
+            ${theory}
+        </div>`;
 
-            markLessonCompleted();
-        } else {
-            button.classList.add(
-                "incorrect"
-            );
+}
 
-            feedback.className =
-                "quiz-feedback incorrect";
 
-            feedback.innerHTML = `
-                <strong>✗ Not quite.</strong>
-                <p>
-                    ${
-                        question.explanation ||
-                        "Review the concept and try again."
-                    }
-                </p>
+/* =========================================================
+   LAB
+   ========================================================= */
+
+function renderLab(
+    lesson
+) {
+
+    const container =
+        $("#labContent");
+
+    if (!container) return;
+
+
+    const code =
+        getLocalized(
+            lesson.code
+            || lesson.lab?.code
+            || ""
+        );
+
+
+    const output =
+        getLocalized(
+            lesson.output
+            || lesson.lab?.output
+            || "Expected output will appear here."
+        );
+
+
+    container.innerHTML = `
+
+        <h2>
+            💻 Code & Terminal Lab
+        </h2>
+
+        <p>
+            Practice the commands and code from
+            this lesson.
+        </p>
+
+        <div class="code-container">
+
+            <div class="code-header">
+
+                <span>
+                    Code
+                </span>
+
                 <button
-                    class="retry-quiz"
-                    type="button"
+                    class="copy-code"
+                    data-code="${encodeURIComponent(code)}"
                 >
-                    Retry
+                    Copy
                 </button>
+
+            </div>
+
+            <pre><code>${escapeHTML(code)}</code></pre>
+
+        </div>
+
+
+        <div class="terminal-container">
+
+            <div class="terminal-header">
+
+                <span class="terminal-dot"></span>
+
+                <span class="terminal-dot"></span>
+
+                <span class="terminal-dot"></span>
+
+                <span class="terminal-title">
+                    CodeNexa Terminal
+                </span>
+
+            </div>
+
+            <div class="terminal-output">
+${escapeHTML(output)}
+            </div>
+
+        </div>
+
+    `;
+
+
+    setupCopyButtons();
+
+}
+
+
+/* =========================================================
+   QUIZ
+   ========================================================= */
+
+function renderQuiz(
+    lesson
+) {
+
+    const container =
+        $("#quizContent");
+
+    if (!container) return;
+
+
+    const questions =
+        lesson.quiz || [];
+
+
+    if (!questions.length) {
+
+        container.innerHTML = `
+
+            <div class="empty-state">
+
+                <div class="empty-state-icon">
+                    🧠
+                </div>
+
+                <h3>
+                    Knowledge Check
+                </h3>
+
+                <p>
+                    Quiz for this lesson
+                    will be available soon.
+                </p>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    container.innerHTML = "";
+
+
+    questions.forEach(
+        (question, questionIndex) => {
+
+            const wrapper =
+                document.createElement("div");
+
+            wrapper.className =
+                "quiz-question";
+
+
+            const questionText =
+                getLocalized(
+                    question.question
+                );
+
+
+            let html = `
+
+                <h3>
+                    ${questionIndex + 1}.
+                    ${escapeHTML(
+                        questionText
+                    )}
+                </h3>
+
             `;
 
-            feedback
-                .querySelector(
-                    ".retry-quiz"
-                )
-                .addEventListener(
-                    "click",
-                    () => {
-                        renderQuiz(
-                            state.modules[
-                                state.currentModule
-                            ].lessons[
-                                state.currentLesson
-                            ]
+
+            const options =
+                question.options || [];
+
+
+            options.forEach(
+                (option, optionIndex) => {
+
+                    html += `
+
+                        <button
+                            class="quiz-option"
+                            data-question="${questionIndex}"
+                            data-option="${optionIndex}"
+                        >
+                            ${escapeHTML(
+                                getLocalized(
+                                    option
+                                )
+                            )}
+                        </button>
+
+                    `;
+
+                }
+            );
+
+
+            wrapper.innerHTML =
+                html;
+
+
+            container.appendChild(
+                wrapper
+            );
+
+        }
+    );
+
+
+    setupQuiz();
+
+}
+
+
+/* =========================================================
+   QUIZ ENGINE
+   ========================================================= */
+
+function setupQuiz() {
+
+    $$(".quiz-option").forEach(
+        button => {
+
+            button.addEventListener(
+                "click",
+                () => {
+
+                    const questionIndex =
+                        Number(
+                            button.dataset.question
                         );
+
+                    const optionIndex =
+                        Number(
+                            button.dataset.option
+                        );
+
+
+                    const lesson =
+                        CodeNexa.modules[
+                            CodeNexa.currentModule
+                        ].lessons[
+                            CodeNexa.currentLesson
+                        ];
+
+
+                    const question =
+                        lesson.quiz[
+                            questionIndex
+                        ];
+
+
+                    const buttons =
+                        $$(
+                            `.quiz-option[data-question="${questionIndex}"]`
+                        );
+
+
+                    buttons.forEach(
+                        btn => {
+
+                            btn.disabled =
+                                true;
+
+                        }
+                    );
+
+
+                    const correct =
+                        Number(
+                            question.answer
+                        );
+
+
+                    if (
+                        optionIndex === correct
+                    ) {
+
+                        button.classList.add(
+                            "correct"
+                        );
+
+                        showQuizFeedback(
+                            button.parentElement,
+                            true,
+                            question.explanation
+                        );
+
                     }
-                );
-        }
-    }
 
-    /* =========================================================
-       PROGRESS
-       ========================================================= */
+                    else {
 
-    function markLessonCompleted() {
-        const module =
-            state.modules[
-                state.currentModule
-            ];
+                        button.classList.add(
+                            "incorrect"
+                        );
 
-        const lesson =
-            module.lessons[
-                state.currentLesson
-            ];
+                        showQuizFeedback(
+                            button.parentElement,
+                            false,
+                            question.explanation
+                        );
 
-        const key = lessonKey(
-            module.id,
-            lesson.id
-        );
+                    }
 
-        if (
-            !state.progress
-                .completedLessons
-                .includes(key)
-        ) {
-            state.progress.completedLessons.push(
-                key
+                }
             );
+
         }
+    );
 
-        state.progress.lastModule =
-            state.currentModule;
+}
 
-        state.progress.lastLesson =
-            state.currentLesson;
 
-        saveProgress();
+/* =========================================================
+   QUIZ FEEDBACK
+   ========================================================= */
 
-        renderLessonList();
-        renderModuleList();
-        updateProgress();
-    }
+function showQuizFeedback(
+    parent,
+    correct,
+    explanation
+) {
 
-    function getTotalLessons() {
-        return state.modules.reduce(
-            (total, module) =>
-                total +
-                (
-                    Array.isArray(module.lessons)
-                        ? module.lessons.length
-                        : 0
-                ),
-            0
+    const feedback =
+        document.createElement("div");
+
+
+    feedback.className =
+        "quiz-feedback " +
+        (
+            correct
+                ? "success"
+                : "error"
         );
-    }
 
-    function getCompletedLessons() {
-        return state.progress
-            .completedLessons.length;
-    }
 
-    function getCompletedLessonsForModule(
-        module
-    ) {
-        if (!module.lessons) return 0;
+    const message =
+        correct
+            ? "✓ Correct! Excellent work."
+            : "✗ Incorrect. Review the concept and try again.";
 
-        return module.lessons.filter(
-            lesson =>
-                state.progress
-                    .completedLessons
-                    .includes(
-                        lessonKey(
-                            module.id,
-                            lesson.id
-                        )
+
+    feedback.innerHTML = `
+
+        <strong>
+            ${message}
+        </strong>
+
+        ${
+            explanation
+                ? `<br>${escapeHTML(
+                    getLocalized(
+                        explanation
                     )
-        ).length;
-    }
-
-    function updateProgress() {
-        const total =
-            getTotalLessons();
-
-        const completed =
-            getCompletedLessons();
-
-        const percentage =
-            total === 0
-                ? 0
-                : Math.round(
-                      (completed / total) *
-                          100
-                  );
-
-        const bar =
-            document.querySelector(
-                "#progressBar"
-            );
-
-        const text =
-            document.querySelector(
-                "#progressText"
-            );
-
-        if (bar) {
-            bar.style.width =
-                `${percentage}%`;
+                )}`
+                : ""
         }
 
-        if (text) {
-            text.textContent =
-                `${percentage}% Complete`;
-        }
-    }
+    `;
 
-    /* =========================================================
-       NAVIGATION
-       ========================================================= */
 
-    function updateNavigationButtons() {
-        const previous =
-            document.querySelector(
-                "#previousLesson"
-            );
+    parent.appendChild(
+        feedback
+    );
 
-        const next =
-            document.querySelector(
-                "#nextLesson"
-            );
+}
 
-        const module =
-            state.modules[
-                state.currentModule
-            ];
 
-        if (!module) return;
+/* =========================================================
+   TABS
+   ========================================================= */
 
-        if (previous) {
-            previous.disabled =
-                state.currentModule === 0 &&
-                state.currentLesson === 0;
-        }
+function setupTabs() {
 
-        if (next) {
-            const isLastLesson =
-                state.currentModule ===
-                    state.modules.length - 1 &&
-                state.currentLesson ===
-                    module.lessons.length - 1;
+    $$(".lesson-tab").forEach(
+        tab => {
 
-            next.disabled =
-                isLastLesson;
-        }
-    }
-
-    function previousLesson() {
-        if (state.currentLesson > 0) {
-            openLesson(
-                state.currentModule,
-                state.currentLesson - 1
-            );
-
-            return;
-        }
-
-        if (state.currentModule > 0) {
-            const previousModule =
-                state.modules[
-                    state.currentModule - 1
-                ];
-
-            openLesson(
-                state.currentModule - 1,
-                previousModule.lessons.length - 1
-            );
-        }
-    }
-
-    function nextLesson() {
-        const module =
-            state.modules[
-                state.currentModule
-            ];
-
-        if (
-            state.currentLesson <
-            module.lessons.length - 1
-        ) {
-            openLesson(
-                state.currentModule,
-                state.currentLesson + 1
-            );
-
-            return;
-        }
-
-        if (
-            state.currentModule <
-            state.modules.length - 1
-        ) {
-            openLesson(
-                state.currentModule + 1,
-                0
-            );
-        }
-    }
-
-    /* =========================================================
-       TABS
-       ========================================================= */
-
-    function setupTabs() {
-        const tabs =
-            document.querySelectorAll(
-                "[data-tab]"
-            );
-
-        const panels =
-            document.querySelectorAll(
-                "[data-panel]"
-            );
-
-        tabs.forEach(tab => {
             tab.addEventListener(
                 "click",
                 () => {
-                    const target =
+
+                    const tabName =
                         tab.dataset.tab;
 
-                    tabs.forEach(t =>
-                        t.classList.remove(
-                            "active"
-                        )
-                    );
 
-                    panels.forEach(panel =>
-                        panel.classList.remove(
-                            "active"
-                        )
-                    );
+                    $$(".lesson-tab")
+                        .forEach(
+                            item =>
+                                item.classList.remove(
+                                    "active"
+                                )
+                        );
+
 
                     tab.classList.add(
                         "active"
                     );
 
-                    const panel =
-                        document.querySelector(
-                            `[data-panel="${target}"]`
-                        );
 
-                    if (panel) {
-                        panel.classList.add(
-                            "active"
-                        );
-                    }
-                }
-            );
-        });
-    }
-
-    /* =========================================================
-       COPY CODE
-       ========================================================= */
-
-    function setupCopyButton() {
-        const button =
-            document.querySelector(
-                "#copyCode"
-            );
-
-        const code =
-            document.querySelector(
-                "#codeContent"
-            );
-
-        if (!button || !code) return;
-
-        button.addEventListener(
-            "click",
-            async () => {
-                try {
-                    await navigator.clipboard.writeText(
-                        code.textContent
+                    showTab(
+                        tabName
                     );
 
-                    button.textContent =
-                        "✓ Copied";
+                }
+            );
 
-                    setTimeout(() => {
+        }
+    );
+
+}
+
+
+function showTab(
+    tabName
+) {
+
+    const panels = {
+
+        theory: $("#theoryPanel"),
+
+        lab: $("#labPanel"),
+
+        quiz: $("#quizPanel")
+
+    };
+
+
+    Object.entries(
+        panels
+    ).forEach(
+        ([name, panel]) => {
+
+            if (!panel) return;
+
+            panel.style.display =
+                name === tabName
+                    ? "block"
+                    : "none";
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   COPY CODE
+   ========================================================= */
+
+function setupCopyButtons() {
+
+    $$(".copy-code").forEach(
+        button => {
+
+            button.addEventListener(
+                "click",
+                async () => {
+
+                    const code =
+                        decodeURIComponent(
+                            button.dataset.code
+                        );
+
+
+                    try {
+
+                        await navigator.clipboard.writeText(
+                            code
+                        );
+
                         button.textContent =
-                            "Copy";
-                    }, 1500);
-                } catch (error) {
-                    console.error(
-                        "Copy failed:",
-                        error
-                    );
+                            "Copied ✓";
+
+
+                        setTimeout(
+                            () => {
+
+                                button.textContent =
+                                    "Copy";
+
+                            },
+                            1500
+                        );
+
+                    }
+
+                    catch (error) {
+
+                        console.error(
+                            "Copy failed:",
+                            error
+                        );
+
+                    }
+
                 }
-            }
-        );
-    }
-
-    /* =========================================================
-       RESUME LEARNING
-       ========================================================= */
-
-    function updateResumeInfo() {
-        const element =
-            document.querySelector(
-                "#resumeInfo"
             );
 
-        if (!element) return;
-
-        const module =
-            state.modules[
-                state.progress.lastModule
-            ];
-
-        if (!module) return;
-
-        const lesson =
-            module.lessons[
-                state.progress.lastLesson
-            ];
-
-        if (!lesson) return;
-
-        element.innerHTML = `
-            <strong>Resume Learning</strong>
-            <br>
-            Module ${
-                state.progress.lastModule
-            }:
-            ${escapeHTML(module.title)}
-            <br>
-            Lesson:
-            ${escapeHTML(lesson.title)}
-        `;
-    }
-
-    function setupResumeButton() {
-        const button =
-            document.querySelector(
-                "#resumeLearning"
-            );
-
-        if (!button) return;
-
-        button.addEventListener(
-            "click",
-            () => {
-                openLesson(
-                    state.progress.lastModule,
-                    state.progress.lastLesson
-                );
-            }
-        );
-    }
-
-    /* =========================================================
-       LANGUAGE
-       ========================================================= */
-
-    function setupLanguageSwitcher() {
-        const selector =
-            document.querySelector(
-                "#languageSwitcher"
-            );
-
-        if (!selector) return;
-
-        selector.value =
-            state.language;
-
-        selector.addEventListener(
-            "change",
-            event => {
-                state.language =
-                    event.target.value;
-
-                localStorage.setItem(
-                    LANGUAGE_KEY,
-                    state.language
-                );
-
-                document.documentElement
-                    .setAttribute(
-                        "lang",
-                        state.language
-                    );
-
-                /*
-                 * Course content currently contains
-                 * Hinglish/English educational content.
-                 *
-                 * A future translation dictionary
-                 * can be connected here without
-                 * changing the LMS engine.
-                 */
-            }
-        );
-    }
-
-    /* =========================================================
-       HTML SAFETY
-       ========================================================= */
-
-    function escapeHTML(value) {
-        return String(value)
-            .replaceAll("&", "&amp;")
-            .replaceAll("<", "&lt;")
-            .replaceAll(">", "&gt;")
-            .replaceAll('"', "&quot;")
-            .replaceAll("'", "&#039;");
-    }
-
-    /* =========================================================
-       RESET PROGRESS
-       ========================================================= */
-
-    function setupResetProgress() {
-        const button =
-            document.querySelector(
-                "#resetProgress"
-            );
-
-        if (!button) return;
-
-        button.addEventListener(
-            "click",
-            () => {
-                const confirmed =
-                    window.confirm(
-                        "Are you sure you want to reset all CodeNexa progress?"
-                    );
-
-                if (!confirmed) return;
-
-                state.progress = {
-                    completedLessons: [],
-                    lastModule: 0,
-                    lastLesson: 0
-                };
-
-                saveProgress();
-
-                renderApplication();
-
-                alert(
-                    "Progress reset successfully."
-                );
-            }
-        );
-    }
-
-    /* =========================================================
-       GLOBAL EVENT SETUP
-       ========================================================= */
-
-    function setupEvents() {
-        const previous =
-            document.querySelector(
-                "#previousLesson"
-            );
-
-        const next =
-            document.querySelector(
-                "#nextLesson"
-            );
-
-        if (previous) {
-            previous.addEventListener(
-                "click",
-                previousLesson
-            );
         }
+    );
 
-        if (next) {
-            next.addEventListener(
-                "click",
-                nextLesson
-            );
-        }
+}
 
-        setupTabs();
-        setupCopyButton();
-        setupResumeButton();
-        setupLanguageSwitcher();
-        setupResetProgress();
-    }
 
-    /* =========================================================
-       INITIALIZATION
-       ========================================================= */
+/* =========================================================
+   NAVIGATION BUTTONS
+   ========================================================= */
 
-    async function init() {
-        console.log(
-            "CodeNexa Academy LMS initializing..."
+function setupNavigationButtons() {
+
+    const previous =
+        $("#previousLesson");
+
+    const next =
+        $("#nextLesson");
+
+    const complete =
+        $("#completeLesson");
+
+
+    if (previous) {
+
+        previous.addEventListener(
+            "click",
+            previousLesson
         );
 
-        setupEvents();
-
-        await loadModules();
-
-        renderLessonList();
-
-        console.log(
-            "CodeNexa Academy LMS ready."
-        );
     }
+
+
+    if (next) {
+
+        next.addEventListener(
+            "click",
+            nextLesson
+        );
+
+    }
+
+
+    if (complete) {
+
+        complete.addEventListener(
+            "click",
+            completeCurrentLesson
+        );
+
+    }
+
+}
+
+
+function previousLesson() {
 
     if (
-        document.readyState ===
-        "loading"
+        CodeNexa.currentLesson > 0
     ) {
-        document.addEventListener(
-            "DOMContentLoaded",
-            init
+
+        openLesson(
+            CodeNexa.currentModule,
+            CodeNexa.currentLesson - 1
         );
-    } else {
-        init();
+
+        return;
+
     }
 
-})();
+
+    if (
+        CodeNexa.currentModule > 0
+    ) {
+
+        const previousModule =
+            CodeNexa.currentModule - 1;
+
+
+        const lastLesson =
+            CodeNexa.modules[
+                previousModule
+            ].lessons.length - 1;
+
+
+        openLesson(
+            previousModule,
+            lastLesson
+        );
+
+    }
+
+}
+
+
+function nextLesson() {
+
+    const module =
+        CodeNexa.modules[
+            CodeNexa.currentModule
+        ];
+
+
+    if (
+        CodeNexa.currentLesson
+        <
+        module.lessons.length - 1
+    ) {
+
+        openLesson(
+            CodeNexa.currentModule,
+            CodeNexa.currentLesson + 1
+        );
+
+        return;
+
+    }
+
+
+    if (
+        CodeNexa.currentModule
+        <
+        CodeNexa.modules.length - 1
+    ) {
+
+        openLesson(
+            CodeNexa.currentModule + 1,
+            0
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   COMPLETE LESSON
+   ========================================================= */
+
+function completeCurrentLesson() {
+
+    const key =
+        getLessonKey(
+            CodeNexa.currentModule,
+            CodeNexa.currentLesson
+        );
+
+
+    CodeNexa.progress[key] =
+        true;
+
+
+    saveProgress();
+
+
+    updateProgress();
+
+    renderLessonNavigation();
+
+
+    const footer =
+        $("#lessonFooter");
+
+
+    if (footer) {
+
+        let message =
+            footer.querySelector(
+                ".lesson-complete-message"
+            );
+
+
+        if (!message) {
+
+            message =
+                document.createElement(
+                    "div"
+                );
+
+            message.className =
+                "lesson-complete-message";
+
+            footer.prepend(
+                message
+            );
+
+        }
+
+
+        message.textContent =
+            "✓ Lesson completed successfully.";
+
+    }
+
+
+    updateNavigationButtons();
+
+}
+
+
+/* =========================================================
+   PROGRESS
+   ========================================================= */
+
+function updateProgress() {
+
+    const total =
+        CodeNexa.modules.reduce(
+            (sum, module) =>
+                sum +
+                (module.lessons?.length || 0),
+            0
+        );
+
+
+    if (!total) return;
+
+
+    let completed = 0;
+
+
+    CodeNexa.modules.forEach(
+        (module, moduleIndex) => {
+
+            module.lessons.forEach(
+                (lesson, lessonIndex) => {
+
+                    if (
+                        isLessonCompleted(
+                            moduleIndex,
+                            lessonIndex
+                        )
+                    ) {
+
+                        completed++;
+
+                    }
+
+                }
+            );
+
+        }
+    );
+
+
+    const percentage =
+        Math.round(
+            (completed / total) * 100
+        );
+
+
+    const bar =
+        $("#progressBar");
+
+
+    const text =
+        $("#progressPercent");
+
+
+    if (bar) {
+
+        bar.style.width =
+            `${percentage}%`;
+
+    }
+
+
+    if (text) {
+
+        text.textContent =
+            `${percentage}%`;
+
+    }
+
+}
+
+
+/* =========================================================
+   PROGRESS STORAGE
+   ========================================================= */
+
+function getLessonKey(
+    moduleIndex,
+    lessonIndex
+) {
+
+    return `module_${moduleIndex}_lesson_${lessonIndex}`;
+
+}
+
+
+function isLessonCompleted(
+    moduleIndex,
+    lessonIndex
+) {
+
+    return Boolean(
+        CodeNexa.progress[
+            getLessonKey(
+                moduleIndex,
+                lessonIndex
+            )
+        ]
+    );
+
+}
+
+
+function saveProgress() {
+
+    localStorage.setItem(
+        "codenexa_progress",
+        JSON.stringify(
+            CodeNexa.progress
+        )
+    );
+
+}
+
+
+function saveLastPosition(
+    moduleIndex,
+    lessonIndex
+) {
+
+    CodeNexa.progress.lastPosition = {
+
+        module: moduleIndex,
+
+        lesson: lessonIndex
+
+    };
+
+
+    saveProgress();
+
+}
+
+
+/* =========================================================
+   LANGUAGE SYSTEM
+   ========================================================= */
+
+function setupLanguageSelector() {
+
+    const selector =
+        $("#languageSelector");
+
+    if (!selector) return;
+
+
+    selector.value =
+        CodeNexa.currentLanguage;
+
+
+    selector.addEventListener(
+        "change",
+        () => {
+
+            CodeNexa.currentLanguage =
+                selector.value;
+
+
+            localStorage.setItem(
+                "codenexa_language",
+                selector.value
+            );
+
+
+            renderModuleNavigation();
+
+            renderLessonNavigation();
+
+
+            const module =
+                CodeNexa.modules[
+                    CodeNexa.currentModule
+                ];
+
+
+            const lesson =
+                module?.lessons?.[
+                    CodeNexa.currentLesson
+                ];
+
+
+            if (module && lesson) {
+
+                updateCourseHeader(
+                    module,
+                    lesson
+                );
+
+                renderTheory(
+                    lesson
+                );
+
+                renderLab(
+                    lesson
+                );
+
+                renderQuiz(
+                    lesson
+                );
+
+            }
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   LOCALIZATION HELPER
+   ========================================================= */
+
+function getLocalized(
+    value
+) {
+
+    if (
+        value === undefined ||
+        value === null
+    ) {
+
+        return "";
+
+    }
+
+
+    if (
+        typeof value === "string"
+    ) {
+
+        return value;
+
+    }
+
+
+    if (
+        typeof value !== "object"
+    ) {
+
+        return String(value);
+
+    }
+
+
+    return (
+        value[
+            CodeNexa.currentLanguage
+        ]
+        ||
+        value.hinglish
+        ||
+        value.english
+        ||
+        value.hindi
+        ||
+        Object.values(value)[0]
+        ||
+        ""
+    );
+
+}
+
+
+/* =========================================================
+   UI STATES
+   ========================================================= */
+
+function showLoading() {
+
+    const content =
+        $("#lessonContent");
+
+    if (!content) return;
+
+
+    content.innerHTML = `
+
+        <div class="loading-state">
+
+            <span class="loading-spinner"></span>
+
+            Loading CodeNexa Academy...
+
+        </div>
+
+    `;
+
+}
+
+
+function hideLoading() {
+
+    /*
+       Loading content is replaced
+       automatically when lesson opens.
+    */
+
+}
+
+
+function showLessonInterface() {
+
+    const welcome =
+        $(".welcome-card");
+
+
+    if (welcome) {
+
+        welcome.style.display =
+            "none";
+
+    }
+
+
+    const tabs =
+        $("#lessonTabs");
+
+
+    const footer =
+        $("#lessonFooter");
+
+
+    if (tabs) {
+
+        tabs.style.display =
+            "flex";
+
+    }
+
+
+    if (footer) {
+
+        footer.style.display =
+            "flex";
+
+    }
+
+
+    showTab("theory");
+
+}
+
+
+/* =========================================================
+   NAVIGATION BUTTON STATE
+   ========================================================= */
+
+function updateNavigationButtons() {
+
+    const previous =
+        $("#previousLesson");
+
+    const next =
+        $("#nextLesson");
+
+    const complete =
+        $("#completeLesson");
+
+
+    const module =
+        CodeNexa.modules[
+            CodeNexa.currentModule
+        ];
+
+
+    if (!module) return;
+
+
+    if (previous) {
+
+        previous.disabled =
+            CodeNexa.currentModule === 0
+            &&
+            CodeNexa.currentLesson === 0;
+
+    }
+
+
+    if (next) {
+
+        const lastModule =
+            CodeNexa.currentModule ===
+            CodeNexa.modules.length - 1;
+
+
+        const lastLesson =
+            CodeNexa.currentLesson ===
+            module.lessons.length - 1;
+
+
+        next.disabled =
+            lastModule && lastLesson;
+
+    }
+
+
+    if (complete) {
+
+        complete.textContent =
+            isLessonCompleted(
+                CodeNexa.currentModule,
+                CodeNexa.currentLesson
+            )
+                ? "✓ Lesson Completed"
+                : "Mark Lesson Complete ✓";
+
+    }
+
+}
+
+
+/* =========================================================
+   ERROR HANDLING
+   ========================================================= */
+
+function showError(
+    message
+) {
+
+    const content =
+        $("#lessonContent");
+
+
+    if (!content) return;
+
+
+    content.innerHTML = `
+
+        <div class="empty-state">
+
+            <div class="empty-state-icon">
+                ⚠️
+            </div>
+
+            <h3>
+                CodeNexa Error
+            </h3>
+
+            <p>
+                ${escapeHTML(message)}
+            </p>
+
+        </div>
+
+    `;
+
+}
+
+
+/* =========================================================
+   SECURITY / HTML ESCAPING
+   ========================================================= */
+
+function escapeHTML(
+    value
+) {
+
+    const div =
+        document.createElement(
+            "div"
+        );
+
+
+    div.textContent =
+        String(value ?? "");
+
+
+    return div.innerHTML;
+
+}
+
+
+/* =========================================================
+   EXPOSE ENGINE
+   ========================================================= */
+
+window.CodeNexa =
+    CodeNexa;
+
