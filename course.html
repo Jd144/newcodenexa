@@ -11,39 +11,47 @@
 
     <meta
         name="description"
-        content="CodeNexa Academy - Free AI, Machine Learning and R Programming LMS"
+        content="CodeNexa Academy LMS - Learn R Programming, Statistics, Machine Learning and AI."
     >
 
-    <title>CodeNexa Academy | Learning Portal</title>
+    <title>CodeNexa Academy | LMS</title>
 
     <link
         rel="stylesheet"
         href="css/style.css"
     >
+
 </head>
+
 
 <body>
 
-    <!-- =====================================================
-         TOP NAVIGATION
-         ===================================================== -->
+<div id="app">
 
-    <header class="topbar">
+    <!-- ================================
+         TOP NAVBAR
+         ================================= -->
 
-        <div class="brand">
+    <header class="lms-header">
 
-            <div class="brand-mark">
-                CN
-            </div>
+        <div class="lms-brand">
 
-            <div class="brand-text">
+            <a href="index.html">
+
+                <div class="lms-logo">
+                    CN
+                </div>
+
+            </a>
+
+            <div>
 
                 <strong>
-                    CodeNexa
+                    CodeNexa Academy
                 </strong>
 
                 <span>
-                    Academy
+                    Learning Management System
                 </span>
 
             </div>
@@ -51,18 +59,18 @@
         </div>
 
 
-        <div class="topbar-actions">
+        <div class="lms-header-actions">
 
             <label
-                for="languageSwitcher"
+                for="languageSelector"
                 class="language-label"
             >
                 Language
             </label>
 
             <select
-                id="languageSwitcher"
-                class="language-switcher"
+                id="languageSelector"
+                class="language-selector"
             >
 
                 <option value="hinglish">
@@ -70,7 +78,7 @@
                 </option>
 
                 <option value="hindi">
-                    हिंदी
+                    हिन्दी
                 </option>
 
                 <option value="english">
@@ -79,34 +87,25 @@
 
             </select>
 
-
-            <a
-                href="index.html"
-                class="home-link"
-            >
-                Home
-            </a>
-
         </div>
 
     </header>
 
 
-    <!-- =====================================================
-         LMS APPLICATION
-         ===================================================== -->
+    <!-- ================================
+         LMS LAYOUT
+         ================================= -->
 
-    <main class="lms-layout">
+    <div class="lms-layout">
 
 
-        <!-- =================================================
+        <!-- ==============================
              SIDEBAR
-             ================================================= -->
+             =============================== -->
 
-        <aside class="sidebar">
+        <aside class="lms-sidebar">
 
-
-            <div class="student-panel">
+            <div class="student-box">
 
                 <div class="student-avatar">
                     S
@@ -118,27 +117,25 @@
                         Student
                     </strong>
 
-                    <small>
-                        CodeNexa Learner
-                    </small>
+                    <span id="studentLevel">
+                        Beginner
+                    </span>
 
                 </div>
 
             </div>
 
 
-            <!-- Overall Progress -->
+            <div class="progress-container">
 
-            <div class="progress-card">
-
-                <div class="progress-heading">
+                <div class="progress-header">
 
                     <span>
                         Course Progress
                     </span>
 
-                    <strong id="progressText">
-                        0% Complete
+                    <strong id="progressPercent">
+                        0%
                     </strong>
 
                 </div>
@@ -155,368 +152,227 @@
             </div>
 
 
-            <!-- Resume -->
-
-            <div
-                id="resumeInfo"
-                class="resume-card"
+            <nav
+                id="moduleNavigation"
+                class="module-navigation"
             >
 
-                <strong>
-                    Resume Learning
-                </strong>
+                <!-- Modules loaded by script.js -->
 
-                <p>
-                    Your learning progress
-                    will appear here.
-                </p>
+            </nav>
+
+
+            <div class="sidebar-footer">
+
+                <a href="index.html">
+                    ← Back to Home
+                </a>
 
             </div>
-
-
-            <button
-                id="resumeLearning"
-                class="resume-button"
-                type="button"
-            >
-                Continue Learning →
-            </button>
-
-
-            <!-- Modules -->
-
-            <div class="sidebar-heading">
-
-                <span>
-                    Course Curriculum
-                </span>
-
-            </div>
-
-
-            <div
-                id="moduleList"
-                class="module-list"
-            >
-
-                <div class="loading">
-                    Loading modules...
-                </div>
-
-            </div>
-
-
-            <button
-                id="resetProgress"
-                class="reset-button"
-                type="button"
-            >
-                Reset Progress
-            </button>
 
         </aside>
 
 
-        <!-- =================================================
-             MAIN CONTENT
-             ================================================= -->
+        <!-- ==============================
+             MAIN LMS CONTENT
+             =============================== -->
 
-        <section class="course-main">
+        <main class="lms-main">
 
 
-            <!-- Course Header -->
+            <!-- COURSE HEADER -->
 
-            <div class="course-header">
+            <section class="course-header">
 
                 <div>
 
-                    <span class="eyebrow">
-                        CODENEXA ACADEMY
-                    </span>
+                    <div class="course-badge">
+                        CODE NEXA • FREE ACADEMY
+                    </div>
 
-                    <h1 id="lessonTitle">
-                        Loading Lesson...
+                    <h1 id="courseTitle">
+                        Welcome to CodeNexa
                     </h1>
 
-                    <p
-                        id="lessonCounter"
-                        class="lesson-counter"
-                    >
-                        Preparing your lesson
+                    <p id="courseDescription">
+                        Select a module from the left
+                        to begin your learning journey.
                     </p>
 
                 </div>
 
+            </section>
+
+
+            <!-- LESSON NAVIGATION -->
+
+            <section
+                id="lessonNavigation"
+                class="lesson-navigation"
+            >
+
+                <!-- Lessons loaded dynamically -->
+
+            </section>
+
+
+            <!-- LESSON CONTENT -->
+
+            <section
+                id="lessonContent"
+                class="lesson-content"
+            >
+
+                <div class="welcome-card">
+
+                    <div class="welcome-icon">
+                        🎓
+                    </div>
+
+                    <h2>
+                        Welcome to CodeNexa Academy
+                    </h2>
+
+                    <p>
+                        Your journey from absolute beginner
+                        to AI, Machine Learning and
+                        R Programming begins here.
+                    </p>
+
+                    <p>
+                        Select a module from the sidebar
+                        to start your first lesson.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- LESSON TABS -->
+
+            <div
+                id="lessonTabs"
+                class="lesson-tabs"
+                style="display:none;"
+            >
+
+                <button
+                    class="lesson-tab active"
+                    data-tab="theory"
+                >
+                    📖 Concept & Theory
+                </button>
+
+                <button
+                    class="lesson-tab"
+                    data-tab="lab"
+                >
+                    💻 Code & Terminal Lab
+                </button>
+
+                <button
+                    class="lesson-tab"
+                    data-tab="quiz"
+                >
+                    🧠 Knowledge Check
+                </button>
+
             </div>
 
 
-            <!-- Lesson Navigation -->
+            <!-- THEORY -->
 
-            <div class="lesson-navigation">
+            <section
+                id="theoryPanel"
+                class="tab-panel"
+            >
+
+                <div id="theoryContent">
+
+                </div>
+
+            </section>
+
+
+            <!-- LAB -->
+
+            <section
+                id="labPanel"
+                class="tab-panel"
+                style="display:none;"
+            >
+
+                <div id="labContent">
+
+                </div>
+
+            </section>
+
+
+            <!-- QUIZ -->
+
+            <section
+                id="quizPanel"
+                class="tab-panel"
+                style="display:none;"
+            >
+
+                <div id="quizContent">
+
+                </div>
+
+            </section>
+
+
+            <!-- LESSON FOOTER -->
+
+            <div
+                id="lessonFooter"
+                class="lesson-footer"
+                style="display:none;"
+            >
 
                 <button
                     id="previousLesson"
-                    class="nav-button"
-                    type="button"
+                    class="lesson-nav-button secondary"
                 >
                     ← Previous
                 </button>
 
 
-                <div
-                    id="lessonList"
-                    class="lesson-list"
+                <button
+                    id="completeLesson"
+                    class="lesson-nav-button primary"
                 >
-                </div>
+                    Mark Lesson Complete ✓
+                </button>
 
 
                 <button
                     id="nextLesson"
-                    class="nav-button primary"
-                    type="button"
-                >
-                    Next →
-                </button>
-
-            </div>
-
-
-            <!-- =================================================
-                 LEARNING TABS
-                 ================================================= -->
-
-            <div class="learning-card">
-
-
-                <div class="learning-tabs">
-
-                    <button
-                        class="learning-tab active"
-                        data-tab="concept"
-                        type="button"
-                    >
-                        📖 Concept & Theory
-                    </button>
-
-
-                    <button
-                        class="learning-tab"
-                        data-tab="code"
-                        type="button"
-                    >
-                        💻 Code & Lab
-                    </button>
-
-
-                    <button
-                        class="learning-tab"
-                        data-tab="quiz"
-                        type="button"
-                    >
-                        🧠 Knowledge Check
-                    </button>
-
-                </div>
-
-
-                <!-- =================================================
-                     THEORY PANEL
-                     ================================================= -->
-
-                <section
-                    class="learning-panel active"
-                    data-panel="concept"
-                >
-
-                    <div
-                        id="conceptContent"
-                        class="concept-content"
-                    >
-
-                        <div class="loading">
-                            Loading theory...
-                        </div>
-
-                    </div>
-
-                </section>
-
-
-                <!-- =================================================
-                     CODE PANEL
-                     ================================================= -->
-
-                <section
-                    class="learning-panel"
-                    data-panel="code"
-                >
-
-                    <div class="code-header">
-
-                        <div>
-
-                            <span class="terminal-dot red"></span>
-                            <span class="terminal-dot yellow"></span>
-                            <span class="terminal-dot green"></span>
-
-                            <strong>
-                                R Code Lab
-                            </strong>
-
-                        </div>
-
-
-                        <button
-                            id="copyCode"
-                            class="copy-button"
-                            type="button"
-                        >
-                            Copy
-                        </button>
-
-                    </div>
-
-
-                    <pre class="code-window"><code id="codeContent">Loading code...</code></pre>
-
-
-                    <div class="output-section">
-
-                        <div class="output-header">
-
-                            <span>
-                                Terminal Output
-                            </span>
-
-                        </div>
-
-
-                        <pre
-                            id="outputContent"
-                            class="output-window"
-                        >Waiting for lesson...</pre>
-
-                    </div>
-
-
-                    <div class="lab-note">
-
-                        <strong>
-                            💡 Lab Note
-                        </strong>
-
-                        <p>
-                            CodeNexa examples are
-                            designed for learning.
-                            Copy the code and run it
-                            in R or RStudio.
-                        </p>
-
-                    </div>
-
-                </section>
-
-
-                <!-- =================================================
-                     QUIZ PANEL
-                     ================================================= -->
-
-                <section
-                    class="learning-panel"
-                    data-panel="quiz"
-                >
-
-                    <div class="quiz-intro">
-
-                        <span class="quiz-icon">
-                            🧠
-                        </span>
-
-                        <div>
-
-                            <h2>
-                                Knowledge Check
-                            </h2>
-
-                            <p>
-                                Test your understanding
-                                of this lesson.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div
-                        id="quizContent"
-                        class="quiz-content"
-                    >
-
-                        <div class="loading">
-                            Loading questions...
-                        </div>
-
-                    </div>
-
-                </section>
-
-            </div>
-
-
-            <!-- =================================================
-                 BOTTOM NAVIGATION
-                 ================================================= -->
-
-            <div class="bottom-navigation">
-
-                <button
-                    id="previousLesson"
-                    class="nav-button"
-                    type="button"
-                >
-                    ← Previous Lesson
-                </button>
-
-                <button
-                    id="nextLesson"
-                    class="nav-button primary"
-                    type="button"
+                    class="lesson-nav-button primary"
                 >
                     Next Lesson →
                 </button>
 
             </div>
 
+        </main>
 
-            <!-- Footer -->
+    </div>
 
-            <footer class="course-footer">
-
-                <strong>
-                    CodeNexa Academy
-                </strong>
-
-                <span>
-                    Absolute Beginner → AI & R Programming Expert
-                </span>
-
-                <span>
-                    100% Free Learning Platform
-                </span>
-
-            </footer>
-
-        </section>
-
-    </main>
+</div>
 
 
-    <!-- =====================================================
-         MAIN LMS ENGINE
-         ===================================================== -->
+<!-- ================================
+     MAIN JAVASCRIPT
+     ================================= -->
 
-    <script src="js/script.js"></script>
+<script
+    src="js/script.js"
+    defer
+></script>
 
 </body>
 
