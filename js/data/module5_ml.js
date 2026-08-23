@@ -1,6 +1,6 @@
-﻿window.CodeNexaModules = window.CodeNexaModules || {};
+window.CodeNexaModules = window.CodeNexaModules || {};
 
-window.CodeNexaModules[5] = {
+window.CodeNexaModules.module5_ml = {
     id: 5,
     title: "Machine Learning & Biotech AI",
     description: "From machine learning fundamentals to regression, classification, model evaluation, cross-validation and research-oriented biotech/genomics applications.",
@@ -21,12 +21,12 @@ window.CodeNexaModules[5] = {
 
                 <h3>Traditional Programming</h3>
                 <pre>
-Rules + Data → Output
+Rules + Data ? Output
                 </pre>
 
                 <h3>Machine Learning</h3>
                 <pre>
-Data + Examples → Learned Model → Prediction
+Data + Examples ? Learned Model ? Prediction
                 </pre>
 
                 <h3>Major Categories</h3>
@@ -146,7 +146,7 @@ unsupervised clusters.
                 </ul>
 
                 <div class="callout">
-                    <strong>🧬 Biotech Example</strong>
+                    <strong>?? Biotech Example</strong>
                     <p>
                         Gene expression values features ho sakti hain,
                         jabki disease status target ho sakta hai.
@@ -202,13 +202,13 @@ head(df)
 
                 <h3>Common Split</h3>
                 <ul>
-                    <li>Training set — model fitting</li>
-                    <li>Validation set — model selection/tuning</li>
-                    <li>Test set — final generalization evaluation</li>
+                    <li>Training set � model fitting</li>
+                    <li>Validation set � model selection/tuning</li>
+                    <li>Test set � final generalization evaluation</li>
                 </ul>
 
                 <div class="callout">
-                    <strong>⚠️ Data Leakage</strong>
+                    <strong>?? Data Leakage</strong>
                     <p>
                         Test information ko training process mein accidentally use karna
                         evaluation ko artificially optimistic bana sakta hai.
@@ -261,7 +261,7 @@ training and test observations.
                 </p>
 
                 <pre>
-Y = β₀ + β₁X₁ + β₂X₂ + ... + ε
+Y = �0 + �1X1 + �2X2 + ... + e
                 </pre>
 
                 <h3>Applications</h3>
@@ -327,7 +327,7 @@ response for new input values.
                 </p>
 
                 <pre>
-logit(p) = β₀ + β₁X₁ + β₂X₂
+logit(p) = �0 + �1X1 + �2X2
                 </pre>
 
                 <p>
@@ -668,7 +668,7 @@ mean strong generalization.
                 </p>
 
                 <div class="callout">
-                    <strong>💡 Benefit</strong>
+                    <strong>?? Benefit</strong>
                     <p>
                         Single train/validation split ke comparison mein model
                         performance ka more stable estimate mil sakta hai.
@@ -781,7 +781,7 @@ to approximately zero mean and unit variance.
                 </ul>
 
                 <div class="callout">
-                    <strong>🧬 Genomics Connection</strong>
+                    <strong>?? Genomics Connection</strong>
                     <p>
                         Hundreds ya thousands of molecular measurements ko
                         low-dimensional space mein visualize karna exploratory genomics
@@ -950,7 +950,7 @@ is created for model tuning.
                 </ul>
 
                 <div class="callout">
-                    <strong>⚠️ Important</strong>
+                    <strong>?? Important</strong>
                     <p>
                         Feature importance automatically causality prove nahi karti.
                         Predictive association aur biological mechanism ko separate rakhna zaroori hai.
@@ -1009,7 +1009,7 @@ predictor-response relationships.
                 </ol>
 
                 <div class="callout">
-                    <strong>🧬 Research Warning</strong>
+                    <strong>?? Research Warning</strong>
                     <p>
                         High-dimensional genomic datasets mein data leakage,
                         batch effects aur small-sample bias major concerns ho sakte hain.
@@ -1080,23 +1080,23 @@ is fitted using gene-expression features.
                 <h3>Project Pipeline</h3>
                 <pre>
 Raw Data
-   ↓
+   ?
 Quality Control
-   ↓
+   ?
 Exploratory Analysis
-   ↓
+   ?
 Feature Engineering
-   ↓
+   ?
 Train/Test Split
-   ↓
+   ?
 Model Training
-   ↓
+   ?
 Cross-Validation
-   ↓
+   ?
 Prediction
-   ↓
-RMSE / MAE / R²
-   ↓
+   ?
+RMSE / MAE / R�
+   ?
 Biological Interpretation
                 </pre>
             `,
@@ -1144,31 +1144,31 @@ biomarker variation from selected features.
 
                 <pre>
 Research Question
-       ↓
+       ?
 Data Acquisition
-       ↓
+       ?
 Quality Control
-       ↓
+       ?
 Exploratory Analysis
-       ↓
+       ?
 Preprocessing
-       ↓
+       ?
 Feature Engineering
-       ↓
+       ?
 Train / Validation / Test Strategy
-       ↓
+       ?
 Model Selection
-       ↓
+       ?
 Cross-Validation
-       ↓
+       ?
 Hyperparameter Tuning
-       ↓
+       ?
 Final Evaluation
-       ↓
+       ?
 Interpretation
-       ↓
+       ?
 Independent Validation
-       ↓
+       ?
 Scientific Reporting
                 </pre>
 
@@ -1185,10 +1185,10 @@ Scientific Reporting
                 </ul>
 
                 <div class="callout">
-                    <strong>🎓 CodeNexa Final Outcome</strong>
+                    <strong>?? CodeNexa Final Outcome</strong>
                     <p>
                         Learner ab R ke through statistical analysis se machine
-                        learning workflow tak ja sakta hai — aur biological datasets
+                        learning workflow tak ja sakta hai � aur biological datasets
                         ko research-oriented predictive problems mein apply karne ki
                         foundation develop kar sakta hai.
                     </p>
